@@ -7,7 +7,8 @@ import re
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-PAPER = ROOT / 'docs/AIO-mesh-rev1'
+WORKSPACE = ROOT.parent
+PAPER = WORKSPACE / 'docs/AIO-mesh-rev1'
 OUTPUT = ROOT / 'FGCS_overleaf_final.zip'
 
 def main():
@@ -26,7 +27,6 @@ def main():
             files[name + '.bib'] = (PAPER / (name + '.bib')).read_bytes()
     add_tex('rev1.tex')
     add_tex('rev_clean.tex')
-    add_tex('supplement.tex')
     def flatten(relative, stack=()):
         if relative in stack:
             raise ValueError(f"Recursive input: {relative}")
@@ -39,17 +39,14 @@ def main():
     standalone = flatten('rev1.tex')
     if re.search(r'\\(?:input|TableRows)\{', standalone):
         raise ValueError('Standalone manuscript retains input commands')
-    files['rev1_standalone.tex'] = standalone.encode()
-    files['rev_clean_standalone.tex'] = ('\\def\\CleanRevision{1}\n' + standalone).encode()
-    for name in ('rev1_standalone.tex', 'rev_clean_standalone.tex'):
-        (PAPER / name).write_bytes(files[name])
-    files['response_rev1.tex'] = (ROOT / 'docs/response_rev1.tex').read_bytes()
+    files['rev1.tex'] = standalone.encode()
+    files['rev_clean.tex'] = ('\\def\\CleanRevision{1}\n' + standalone).encode()
+    files['response_rev1.tex'] = (WORKSPACE / 'docs/response_rev1.tex').read_bytes()
+    files['generated/numbers.tex'] = (PAPER / 'generated/numbers.tex').read_bytes()
     files['README_OVERLEAF.txt'] = (
         'Upload this ZIP as a new Overleaf project. Keep the folder structure.\n'
         'Main document: rev1.tex (green) or rev_clean.tex (clean).\n'
-        'Submit supplement.tex as a separate supplementary manuscript.\n'
-        'These generated entry points inline all input files, including tabular rows.\n'
-        'Standalone entry points are optional compatibility copies.\n'
+        'This submission contains the main manuscript and response only; no supplementary tables are included.\n'
         'Select response_rev1.tex separately to build the response letter.\n'
         'Compiler: pdfLaTeX; bibliography: BibTeX.\n'
         'generated/numbers.tex and all other referenced inputs are included.\n'

@@ -1,0 +1,16 @@
+{
+  "render_scale": 2,
+  "changed_pixel_bounds": [
+    332,
+    314,
+    1058,
+    452
+  ],
+  "page_shape": [
+    1000,
+    1566,
+    3
+  ],
+  "changed_pixels": 5022,
+  "scope": "Only the fallback box, its branch labels, and path joining the selected-proposal/admission arrow."
+}

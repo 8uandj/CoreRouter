@@ -1,0 +1,209 @@
+{
+  "mask_audit": [
+    {
+      "topology": "vietnam",
+      "steps": 60000,
+      "empty": 25547,
+      "nonempty": 34453,
+      "rejected_empty": 25406,
+      "rejected_nonempty": 0,
+      "empty_then_feasible": 1422,
+      "empty_nonrejections": 141
+    },
+    {
+      "topology": "nsfnet",
+      "steps": 60000,
+      "empty": 19591,
+      "nonempty": 40409,
+      "rejected_empty": 19554,
+      "rejected_nonempty": 0,
+      "empty_then_feasible": 971,
+      "empty_nonrejections": 37
+    },
+    {
+      "topology": "geant2",
+      "steps": 60000,
+      "empty": 11750,
+      "nonempty": 48250,
+      "rejected_empty": 11708,
+      "rejected_nonempty": 0,
+      "empty_then_feasible": 556,
+      "empty_nonrejections": 42
+    }
+  ],
+  "table8_A": [
+    {
+      "nodes": 25,
+      "policy": "harp",
+      "seeds": 20,
+      "candidate_mean_ms": 0.5495179444551467,
+      "candidate_sample_sd_ms": 0.07003995609534118,
+      "decision_mean_ms": 5.378193985670805,
+      "decision_sample_sd_ms": 0.7079215726002103
+    },
+    {
+      "nodes": 25,
+      "policy": "saf_h",
+      "seeds": 20,
+      "candidate_mean_ms": 0.50263661891222,
+      "candidate_sample_sd_ms": 0.02608218785907242,
+      "decision_mean_ms": 2.20312406308949,
+      "decision_sample_sd_ms": 0.1580656017927562
+    },
+    {
+      "nodes": 50,
+      "policy": "harp",
+      "seeds": 20,
+      "candidate_mean_ms": 2.022403003647923,
+      "candidate_sample_sd_ms": 0.10557382931441663,
+      "decision_mean_ms": 13.64211920648813,
+      "decision_sample_sd_ms": 4.377599131428253
+    },
+    {
+      "nodes": 50,
+      "policy": "saf_h",
+      "seeds": 20,
+      "candidate_mean_ms": 1.9699519500136375,
+      "candidate_sample_sd_ms": 0.11998349761227348,
+      "decision_mean_ms": 6.857441263273358,
+      "decision_sample_sd_ms": 0.45395549698453785
+    },
+    {
+      "nodes": 100,
+      "policy": "harp",
+      "seeds": 20,
+      "candidate_mean_ms": 6.659010536968707,
+      "candidate_sample_sd_ms": 0.0472863695681059,
+      "decision_mean_ms": 26.100520603358742,
+      "decision_sample_sd_ms": 2.1623662617249413
+    },
+    {
+      "nodes": 100,
+      "policy": "saf_h",
+      "seeds": 20,
+      "candidate_mean_ms": 405.1539841946214,
+      "candidate_sample_sd_ms": 55.10301376293662,
+      "decision_mean_ms": 416.24246329069126,
+      "decision_sample_sd_ms": 54.76390133396683
+    }
+  ],
+  "crossed_matrix": {
+    "cells": 240,
+    "policy_rows": 480,
+    "decision_p95_ranges_ms": {
+      "25_harp": [
+        10.357882860116659,
+        10.717883403412996
+      ],
+      "25_saf_h": [
+        9.642865488422101,
+        10.292696710675953
+      ],
+      "50_harp": [
+        26.944110069307495,
+        27.929380199639123
+      ],
+      "50_saf_h": [
+        35.251375180087045,
+        36.39239181473385
+      ],
+      "100_harp": [
+        106.67245573829858,
+        118.44512296724132
+      ],
+      "100_saf_h": [
+        251.53165284194978,
+        257.11228589818336
+      ]
+    },
+    "background_chain_profile": {
+      "bandwidth": 20.0,
+      "cpu": 2.0,
+      "msd": 1,
+      "placement": "round-robin",
+      "ram": 2.0
+    }
+  },
+  "live_admission": {
+    "requests": 30,
+    "per_level": 10,
+    "admission_p95_ms": [
+      35.049448953941464,
+      28.602604987099767,
+      26.236038887873292
+    ],
+    "http_p95_ms": [
+      220.1840658672154,
+      311.08562205918133,
+      463.4697949513793
+    ],
+    "scope": "Exploratory admission-only, not sustained-load tail latency."
+  },
+  "lifecycle": {
+    "cycles": 18,
+    "request_ids": 4952,
+    "received": 4952,
+    "max_within_cycle_gap_ms": 339.7784233093262,
+    "mean_send_interval_s_range": [
+      0.23258253299828732,
+      0.2360417027683819
+    ],
+    "loss": 0,
+    "duplicates": 0,
+    "msd_increments": 0
+  },
+  "qos_vietnam_elephant": [
+    {
+      "policy": "harp",
+      "latency_ms": 5.472941804196847,
+      "sla_violation_pct": 0.05414178784006356
+    },
+    {
+      "policy": "saf_h",
+      "latency_ms": 0.5617838465326135,
+      "sla_violation_pct": 0.0
+    }
+  ],
+  "freshness": {
+    "manifests_recording_TTL_unset": [
+      "results/rev1/e6_12h_control_plane/runs/20261117_190242/run_manifest.json",
+      "results/hil/e2e_20261121T165951Z/long_3h_corrected_model_released/admission/20261122_012658/run_manifest.json",
+      "results/hil/e2e_20261121T165951Z/long_3h_corrected_model/admission/20261121_201616/run_manifest.json"
+    ],
+    "note": "Runner manifests do not independently reconstruct effective backend TTL for every campaign; no retained freshness fault-injection campaign is claimed."
+  },
+  "inputs_sha256": {
+    "AIO-mesh-submit-2/results/evidence/mentor_completion_20261121/mask/vietnam/per_seed.csv": "ac3ef91104c5446f82d19e04aeefff1e7219536451832785c1ef3a90747693ef",
+    "AIO-mesh-submit-2/results/evidence/mentor_completion_20261121/mask/vietnam/manifest.json": "a1f9f7c74ed49cb56cc859577f560cf4956f06629047bfb89e02974e811e5909",
+    "AIO-mesh-submit-2/results/evidence/mentor_completion_20261121/mask/nsfnet/per_seed.csv": "b86c2aabdb6ac7dba2bba3b658bfa99e98c5ac8fdc8927d93ec665b1a2a79dcb",
+    "AIO-mesh-submit-2/results/evidence/mentor_completion_20261121/mask/nsfnet/manifest.json": "93fa78c6255d4841a7acb1f3cf5c6df5ffa8dcea06173d6d7bd3cae00a3531ab",
+    "AIO-mesh-submit-2/results/evidence/mentor_completion_20261121/mask/geant2/per_seed.csv": "e9d451c90a97b0e25cf7aaf054a88f6e6cca37f55b2b6e1b5738c0a8242ad3de",
+    "AIO-mesh-submit-2/results/evidence/mentor_completion_20261121/mask/geant2/manifest.json": "e50bb001f7bddb81bc80783afb5c8a4f750bc192181302546f7155819160ac98",
+    "docs/AIO-mesh-rev1/evidence/model_refresh_20261120/stress_per_seed_all_topologies.csv": "cd65885a4f09e15ac3583bc6831bc0f917b93b24243006c7338bc5a0955fcd4e",
+    "results/rev1/p1_2_simulator/crossed_matrix_1000steps_fixed/matrix_manifest.json": "0419909e048adc3aed9c21f3cd3415e8119aa814d6764d13473818558f8cc6c6",
+    "results/rev1/p1_2_simulator/crossed_matrix_1000steps_fixed/per_seed.csv": "eeda57147012366a29ac87d8afa906283d69efb38995008e245c475d2d9898cf",
+    "results/rev1/p1_2_live_admission/20261124T091826Z/manifest.json": "0cf34621203acae2b2b43ec71745bb90186c688fe1cfb3f462add9a471003a6f",
+    "results/hil/p1_2_lifecycle_20261124/three_hour_retry/campaign.json": "d80b873122556c1d48a00118b5f7a8b7025e0b51e5315ae669fe45f89baf8ab9",
+    "results/hil/p1_2_lifecycle_20261124/three_hour_retry/cycle0001/flow.tsv": "7a705acc7e254263d5c832722aaa94aa043a5706c9670fdb53c20c571b47cd9c",
+    "results/hil/p1_2_lifecycle_20261124/three_hour_retry/cycle0002/flow.tsv": "4fab6231d77fb85b42f83cbfbee8062db0f63981605404ff42927d204dce6778",
+    "results/hil/p1_2_lifecycle_20261124/three_hour_retry/cycle0003/flow.tsv": "5b3decdd8426aa8366e558e8169f15c1d13d62de3c95f45d286191b9d7ae5053",
+    "results/hil/p1_2_lifecycle_20261124/three_hour_retry/cycle0004/flow.tsv": "cb27ebc7f15da623f34cfd34e40e2f3e59b8fe5098a8a944a447bc67ad3a387d",
+    "results/hil/p1_2_lifecycle_20261124/three_hour_retry/cycle0005/flow.tsv": "9cbe1f6e15813e1f25da43d69a2d852a3b34c0d327afdf34345fbfc4de484285",
+    "results/hil/p1_2_lifecycle_20261124/three_hour_retry/cycle0006/flow.tsv": "f259b45fef477aaa23cca39cd64dc6fc8a6d136956bc3a019e1d79cfe9b60ecb",
+    "results/hil/p1_2_lifecycle_20261124/three_hour_retry/cycle0007/flow.tsv": "24e80cb711637d4acd3f9300ad4cb428fd76e0501bb4e744cc957cab012fccca",
+    "results/hil/p1_2_lifecycle_20261124/three_hour_retry/cycle0008/flow.tsv": "f3b2e35647aa62a7d00d865f3537d8c0f41665085d7428c2ecdc296b6bec7bd7",
+    "results/hil/p1_2_lifecycle_20261124/three_hour_retry/cycle0009/flow.tsv": "e57f3b6048b8d7eba1e3af72803e31f892757b4995d19085bfccc0affc1b75b1",
+    "results/hil/p1_2_lifecycle_20261124/three_hour_retry/cycle0010/flow.tsv": "5fabfbc6768fe7a770fe90fa56b25cf9597211f80ef9ed4981110bf0138fe66a",
+    "results/hil/p1_2_lifecycle_20261124/three_hour_retry/cycle0011/flow.tsv": "4e21a952d291d3f790abc1ce49927931582623cf95a1f0e1b8e157fababed261",
+    "results/hil/p1_2_lifecycle_20261124/three_hour_retry/cycle0012/flow.tsv": "3427b2953e898558b1a833a498a63eb6405ccadb391cf2084bcde939cf2e7f7b",
+    "results/hil/p1_2_lifecycle_20261124/three_hour_retry/cycle0013/flow.tsv": "62fafef96a41a2c9357ef7f73ba255a629e7fa2111f1dcf43481406ff63be296",
+    "results/hil/p1_2_lifecycle_20261124/three_hour_retry/cycle0014/flow.tsv": "1c37955cddad15cbb7d8000ba4095e4e828f472f6986513379198b6bbac2bd1d",
+    "results/hil/p1_2_lifecycle_20261124/three_hour_retry/cycle0015/flow.tsv": "6c2708a74505b239be459217956dc643d4487524fcc344df61720db428ec0836",
+    "results/hil/p1_2_lifecycle_20261124/three_hour_retry/cycle0016/flow.tsv": "61dda657b32b98009eb623234975c77622efce5a5e06a4ac2096852acd2502e7",
+    "results/hil/p1_2_lifecycle_20261124/three_hour_retry/cycle0017/flow.tsv": "63eb786c1b8ef0873fd65d17e23d556788ed63fdad77d3e2e7195f17a8e86f5f",
+    "results/hil/p1_2_lifecycle_20261124/three_hour_retry/cycle0018/flow.tsv": "fc9b24a864f508694477ce5a57938070b994bb4e9dacb3ef778e7d9d3c4002dc",
+    "results/rev1/e6_12h_control_plane/runs/20261117_190242/run_manifest.json": "6c2fb646d6ebe672375022c50b61a5e78279f294352736b2a8312b27a1b5fd83",
+    "results/hil/e2e_20261121T165951Z/long_3h_corrected_model_released/admission/20261122_012658/run_manifest.json": "970151e480efea19b7a079b7feb334def94d5c70890d4ad3ac129841d3dffbdc",
+    "results/hil/e2e_20261121T165951Z/long_3h_corrected_model/admission/20261121_201616/run_manifest.json": "8b8890fdd078f726fe518848750c21a7e3381b9a18e9f0926b8e193d2a55cd6e"
+  }
+}

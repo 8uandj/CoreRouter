@@ -1,0 +1,30 @@
+{
+  "sb3_source_version": "2.7.1, exact class in official wheel",
+  "wheel_sha256": "27dd9db11e4f0b5e172bc73eef32c6342e7de8d6b4b833a8a28933e1679e907f",
+  "source_sha256": "27e32dda405afaad1d25d2b961ada55f20cccb061da8c4848670ccfcbcf2a154",
+  "torch_execution_version": "2.4.1+cu121",
+  "note": "Source audit plus bounded numeric probe, not reconstructed training. Uniform sampling need not yield stored log_prob=-log(n) due to float32 rounding.",
+  "results": [
+    {
+      "n_actions": 100,
+      "sampling_probability": 0.009999999776482582,
+      "stored_old_log_prob": -8.0,
+      "new_log_prob": -8.0,
+      "likelihood_ratio": 1.0
+    },
+    {
+      "n_actions": 196,
+      "sampling_probability": 0.005102040711790323,
+      "stored_old_log_prob": -8.0,
+      "new_log_prob": -8.0,
+      "likelihood_ratio": 1.0
+    },
+    {
+      "n_actions": 529,
+      "sampling_probability": 0.0018903592135757208,
+      "stored_old_log_prob": -8.0,
+      "new_log_prob": -8.0,
+      "likelihood_ratio": 1.0
+    }
+  ]
+}

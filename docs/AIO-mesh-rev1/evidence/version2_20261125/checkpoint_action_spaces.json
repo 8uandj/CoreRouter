@@ -1,0 +1,23 @@
+[
+  {
+    "topology": "vietnam",
+    "model": "results/models/retrain_v11_20261119_corrected/vietnam/dgrl_v11_final_vietnam.zip",
+    "model_sha256": "ea215985d1ad5d8ccc8e900da82d3e50e5ff51417c05bb96930dfc10ab9e86da",
+    "action_space_n": 100,
+    "sb3_version": "2.7.1"
+  },
+  {
+    "topology": "nsfnet",
+    "model": "AIO-mesh-submit-2/results/models/retrain_v11_20261119_corrected/nsfnet/dgrl_v11_final_nsfnet.zip",
+    "model_sha256": "84422beca614c96b110aee4d6ea44eda04e66c41e4a29af912b8b4d8d569c52c",
+    "action_space_n": 196,
+    "sb3_version": "2.7.1"
+  },
+  {
+    "topology": "geant2",
+    "model": "AIO-mesh-submit-2/results/models/retrain_v11_20261119_corrected/geant2/dgrl_v11_final_geant2.zip",
+    "model_sha256": "ae5a9eb304d4c393327a825b7e467088dcc08227d7bb6be2c5059c78d56d3748",
+    "action_space_n": 529,
+    "sb3_version": "2.7.1"
+  }
+]

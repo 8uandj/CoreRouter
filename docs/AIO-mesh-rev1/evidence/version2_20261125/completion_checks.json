@@ -1,0 +1,12 @@
+{
+  "section_order": "unchanged",
+  "frontmatter_revision_color": "unchanged",
+  "introduction_contributions": "unchanged",
+  "declarations_funding": "unchanged",
+  "algorithms": "unchanged",
+  "tables": "8; numeric rows changed only in Table 3; mentor one-column format preserved",
+  "reviewer_comments": "20 unchanged",
+  "supplementary_table_references": "none",
+  "equation_count": "unchanged; Eq.24 likelihood ratio corrected",
+  "audit_artifacts": "present"
+}

@@ -1,0 +1,26 @@
+{
+  "source": "docs/AIO-mesh-rev1/evidence/model_refresh_20261120/stress_per_seed_all_topologies.csv",
+  "source_sha256": "cd65885a4f09e15ac3583bc6831bc0f917b93b24243006c7338bc5a0955fcd4e",
+  "script_sha256": "0a8daa4e3ece703b6e917b68c664797700283fd285d00ad2cf56c940c628c589",
+  "original_seed_sources": {
+    "AIO-mesh-submit-2/results/evidence/multinode_benchmark_20261120_084017/vietnam/20261120_154021/all_seed_summary.csv": "2c5dcea248ea33b7aa1b43a477f8327ed6faa94296c57a0e1b1a04e7c9508dc8",
+    "AIO-mesh-submit-2/results/evidence/multinode_benchmark_20261120_084017/nsfnet/20261120_154022/all_seed_summary.csv": "d414323c2e1b45a2609e3f72863d7f275d2b0e3b879976771859edb3efd9f913",
+    "AIO-mesh-submit-2/results/evidence/multinode_benchmark_20261120_084017/geant2/20261120_154021/all_seed_summary.csv": "aff5fd10f69ee3762a4c7727203c44942331c090376286399d14624af3e45a36"
+  },
+  "method": "All 2^m sign assignments, two-sided absolute signed-rank distance from null center; zeros omitted, average absolute ranks for ties. All-zero: p=1, r=0; retained in Holm family.",
+  "numeric_handling": "Unrounded safe-acceptance percentages are verified against the integer count lattice (3000 offered requests; absolute reconstruction tolerance 1e-8 request). Zeros and ties are exact on integer count differences; no tolerance merging of distinct observations.",
+  "bootstrap": "20000 paired resamples with Python random.Random; seed per comparison in CSV; empirical inverse-CDF percentiles (order statistics 500 and 19500).",
+  "holm": "Separate nine-contrast families, including any all-zero contrast.",
+  "counts": {
+    "saf_h": {
+      "wins": 1,
+      "losses": 6,
+      "inconclusive": 2
+    },
+    "cspf": {
+      "wins": 8,
+      "losses": 0,
+      "inconclusive": 1
+    }
+  }
+}

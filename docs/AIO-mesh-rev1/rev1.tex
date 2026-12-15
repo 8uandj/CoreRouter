@@ -39,7 +39,7 @@
 \else
   \colorlet{revisiongreen}{ForestGreen}
 \fi
-\newcommand{\rev}[1]{\textcolor{revisiongreen}{#1}}
+\newcommand{\rev}[1]{\textcolor{blue}{#1}}
 \let\newrev\rev
 
 \newcolumntype{R}[1]{>{\raggedleft\arraybackslash}m{#1}}
@@ -210,9 +210,33 @@ The main safety issue is constraint semantics. Reward penalties are appropriate 
 \label{subsec:related_gap}
 The literature shows substantial progress in cloud-native resource management, SFC placement, learning-based orchestration, programmable data-plane steering, and AIOps/MLOps automation. However, these streams remain only partially connected. \rev{Existing studies provide complementary solutions for topology-aware optimization, safe policy learning, programmable forwarding, and operational automation, but offer limited integration of these capabilities into a unified closed-loop orchestration runtime. In particular, logical placement feasibility does not necessarily establish the deployability of the resulting SRv6/P4 forwarding configuration, and policy-side feasibility checks alone may not protect against inconsistencies introduced during action realization or actuation.}
 
-Supplementary Table~S1 summarizes the positioning of AIO-Mesh. \rev{Its contribution is the integration of policy-independent admission with cloud-native lifecycle control and SRv6/P4 actuation. HARP is a replaceable policy combining established graph attention, PPO, and action masking.}
+Table~\ref{tab:related_comparison} summarizes the positioning of AIO-Mesh. \rev{Its contribution is the integration of policy-independent admission with cloud-native lifecycle control and SRv6/P4 actuation. HARP is a replaceable policy combining established graph attention, PPO, and action masking.}
 
 Based on this gap, AIO-Mesh is designed around four principles. First, learned orchestration must be topology-aware because service-chain feasibility depends on the substrate graph. Second, hard deployability constraints must be enforced before actuation; MSD violations cannot be delegated to a soft penalty. Third, unsafe saturation should result in explicit admission rejection, not in best-effort deployment. Fourth, the learned policy must be embedded in an AIOps runtime that connects telemetry, inference, safety validation, lifecycle management, programmable steering, and feedback. These principles motivate the system model and design requirements defined in the next section.
+
+\begin{table*}[t]
+\centering
+\caption{Positioning of AIO-Mesh against representative related work. \rev{The MSD column concerns explicit SRv6 admission, not general resource-constraint handling.}}
+\label{tab:related_comparison}
+\renewcommand{\arraystretch}{1.15}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{p{4.0cm}p{3.1cm}p{2.0cm}p{2.0cm}p{2.0cm}p{1.8cm}p{1.8cm}}
+\toprule
+\textbf{Work line} & \textbf{Primary focus} & \textbf{Cloud-native lifecycle} & \textbf{Graph-aware policy} & \rev{\textbf{SRv6 MSD admission}} & \textbf{Program- mable actuation} & \textbf{AIOps runtime} \\
+\midrule
+Classical ILP / greedy heuristics & SFC placement and routing & No & Limited & \rev{Varies} & No & No \\
+DRL-based SFC placement~\cite{wang2021drl,taktak2024drl,li2023qosaware} & Online SFC embedding & No & Partial & No & No & No \\
+\rev{Graph-assisted embedding}~\cite{xiao2023twostage,pei2025graph,liu2024sfcml} & Topology-aware embedding & No & Yes & No & No & No \\
+SFC migration studies~\cite{zhai2023migration,addad2022ai,qin2023sfcmigrationbudget,afrasiabi2024cluster,zhang2025sfcmigration,hu2026rlpmo} & Load/failure migration & Partial & Varies & No & No & Limited \\
+SRv6/P4 service-chain systems~\cite{stockmayer2020p4sfc,xiang2019p4sc,yan2024srv6int,li2024stsfc,ma2024sfcache} & Programmable steering & Limited & Partial & Partial & Yes & Limited \\
+\newrev{Safe RL for network slicing~\cite{liu2021safeslicing,nagib2025safeslice}} & \newrev{Resource and latency constraints} & Partial & Varies & No & No & Limited \\
+SFCPlanner~\cite{qiu2024sfcplanner} & SRv6-aware planning & No & Partial & Partial & Yes & No \\
+AIOps/MLOps automation~\cite{kreuzberger2023mlops,diazdearcaya2024joint,eken2025mlops,bayram2025trustworthy,zhang2025aiopsllm,eramo2024architecture} & Operational ML loops & Partial & Not network-specific & No & No & Yes \\
+\textbf{AIO-Mesh / HARP} & Hardware-safe AIOps orchestration & \textbf{Yes} & \textbf{Yes} & \rev{Pair-level} & \textbf{Yes} & \textbf{Yes} \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
 
 \section{System Model and Design Requirements}
 \label{sec:system_model}
@@ -240,7 +264,7 @@ A placement decision maps service functions to substrate nodes: $\phi_q:\mathcal
 \rev{P_q=P_{o_q,\phi_q(f_1)}\oplus P_{\phi_q(f_1),\phi_q(f_2)}\oplus\cdots\oplus P_{\phi_q(f_m),z_q}.}
 \label{eq:full_chain_path}
 \end{equation}
-\newrev{The system-level action couples placement, routing, and operational mode: $a_t=(\phi_q,P_q,m_t)$, where \(m_t\) denotes admission, reuse, scaling, or migration. HARP represents a policy decision as a compact placement--routing pair \(a_t^H=(v_t^{place},v_t^{route})\). The simulator benchmarks evaluate this compact pair for policy selection and pair-level admission. The testbed measurements include control-plane admission and baseline readiness, as well as request-correlated single-VNF deployment, rule readback, steering confirmation, and packet forwarding. They do not establish ordered multi-VNF forwarding.}
+\newrev{The system-level action couples placement, routing, and operational mode: $a_t=(\phi_q,P_q,m_t)$, where \(m_t\) denotes admission, reuse, scaling, or migration. HARP represents a policy decision as a compact placement--routing pair \(a_t^H=(v_t^{place},v_t^{route})\). The simulator benchmarks evaluate this compact pair for policy selection and pair-level admission. The testbed measurements include control-plane admission and baseline readiness, as well as request-correlated single-VNF deployment, rule readback, steering confirmation, and packet forwarding. A separate opt-in testbed experiment executes a configured two-relay chain (Section~\ref{subsec:testbed_validation}); it does not extend the HARP action to full-chain selection.}
 
 Migration is modeled as a controlled transition from an old placement \(\phi_q^{old}\) to a new placement \(\phi_q^{new}\). Its operational cost is
 \begin{equation}
@@ -267,11 +291,13 @@ The system-level compute and memory feasibility requirements are:
 \rev{\sum_{k\in\mathcal{I}_t(v)}d_k^{cpu}}&\rev{\le c_v^{cpu},\quad\forall v\in\mathcal{V},}\label{eq:cpu_constraint}\\
 \rev{\sum_{k\in\mathcal{I}_t(v)}d_k^{mem}}&\rev{\le c_v^{mem},\quad\forall v\in\mathcal{V}.}\label{eq:mem_constraint}
 \end{align}
-\rev{Here, \(\mathcal{I}_t(v)\) denotes distinct allocated VNF instances, including temporary replacement instances during migration. Reused instances are counted once, together with any additional allocated capacity.} Constraints~\eqref{eq:msd_constraint}--\eqref{eq:mem_constraint} define target system-level feasibility conditions. The evaluated simulator policy applies pair-level checks. The 12-hour control-plane run does not exercise packet forwarding. Separate end-to-end campaigns verify the admitted path and delivery to one selected VNF; ordered traversal through multiple VNFs is outside the measured action interface.
+\rev{Here, \(\mathcal{I}_t(v)\) denotes distinct allocated VNF instances, including temporary replacement instances during migration. Reused instances are counted once, together with any additional allocated capacity.} Constraints~\eqref{eq:msd_constraint}--\eqref{eq:mem_constraint} define target system-level feasibility conditions. The evaluated simulator policy applies pair-level checks. The 12-hour control-plane run does not exercise packet forwarding. Separate end-to-end campaigns verify the admitted path and delivery to one selected VNF; ordered traversal through multiple VNFs is outside this pair-level action interface. The separate opt-in chain experiment measures execution of a configured relay chain.
+
+\newrev{The hard constraints correspond to distinct potential failures: insufficient allocatable CPU can prevent scheduling/allocation or cause resource contention; insufficient memory can prevent allocation or cause memory pressure/OOM termination depending on the runtime; an unsupported SID depth can cause installation rejection or packet drops depending on the forwarding target. The controlled BMv2 experiments observe MSD drops, not CPU/RAM failure modes.}
 
 This separation gives each candidate action one of three operational outcomes. An action is \textit{admissible} if it satisfies \rev{the implemented} compute, memory, and MSD \rev{checks} and can be passed to cloud-native and data-plane actuators. It is an \textit{unsafe candidate} if it is generated or considered internally but rejected before admission because at least one hard constraint fails. It is an \textit{admitted violation} if it is accepted by the orchestrator and later produces a data-plane violation, such as an MSD drop. A hardware-safe orchestrator may observe unsafe candidates under saturation, but it should prevent them from becoming admitted violations.
 
-\rev{The scope of hardware safety enforced by AIO-Mesh is bounded by pair-level pre-actuation admission checks operating on controller-visible state. Let $\mathrm{Feasible}_{checked}(a_t^H,s_t)\in\{0,1\}$ denote the admission predicate evaluating modeled CPU allocatable capacity~\eqref{eq:cpu_constraint}, memory allocatable capacity~\eqref{eq:mem_constraint}, and pair-level SRv6 MSD bounds~\eqref{eq:msd_constraint} on observed telemetry state $s_t$. The runtime guarantees a fail-closed safety boundary: any proposal $a_t^H$ evaluating to $\mathrm{Feasible}_{checked}=0$ is rejected pre-actuation with a \texttt{NO\_SAFE\_ACTION} state, preventing unsafe execution.}
+\rev{The scope of hardware safety enforced by AIO-Mesh is bounded by pair-level pre-actuation admission checks operating on controller-visible state. Let $\mathrm{Feasible}_{checked}(a_t^H,s_t)\in\{0,1\}$ denote the admission predicate evaluating modeled CPU allocatable capacity~\eqref{eq:cpu_constraint}, memory allocatable capacity~\eqref{eq:mem_constraint}, and pair-level SRv6 MSD bounds~\eqref{eq:msd_constraint} on observed telemetry state $s_t$. The runtime enforces a fail-closed boundary for these implemented predicates on controller-visible state: a proposal failing them cannot actuate; if no guarded proposal passes, the request returns \texttt{NO\_SAFE\_ACTION}. This does not certify unobserved external state or subsequent actuation.}
 
 \rev{To relate pair-level admission to full-chain deployability, let $\mathbf{C}_{hard}(\mathcal{R},s_t)=[C_{cpu},C_{mem},C_{msd}]$ collect hard-constraint violations across all nodes and switches in the full path. The realization $\mathcal{R}(q,a_t^H,\xi_t,\Pi)$ maps request $q$ and pair $a_t^H$ to infrastructure operations given deployment context $\xi_t$ and forwarding profiles $\Pi$. The full-chain realization soundness condition is:}
 \begin{equation}
@@ -283,22 +309,6 @@ This separation gives each candidate action one of three operational outcomes. A
 \end{equation}
 \rev{Equation~\eqref{eq:realization_soundness} states the desired implication for a multi-function chain. The simulator metrics remain pair-level. On the testbed, the end-to-end campaigns test a realized path to one VNF with rule readback and packet observations; they do not establish the implication for an ordered chain of several VNFs.}
 
-\begin{table}[t]
-\centering
-\caption{\newrev{Hard constraints and unchecked operational failure modes. Admission rejects a failing proposal before actuation.}}
-\label{tab:hard_constraint_failure_mapping}
-{\color{revisiongreen}\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\columnwidth}{@{}lXX@{}}
-\toprule
-Constraint & Predicate & Failure without checks \\
-\midrule
-CPU & Demand exceeds residual CPU & May prevent scheduling; configured limits can cause throttling. \\
-RAM & Demand exceeds residual RAM & May prevent scheduling; limit/pressure breaches can cause termination or eviction. \\
-MSD & SID depth exceeds profile limit & Parser failure or packet drop, depending on target. \\
-\bottomrule
-\end{tabularx}}
-\end{table}
 
 \subsection{Operational Objective}
 \label{subsec:objective_metrics}
@@ -339,7 +349,7 @@ AIO-Mesh is a closed-loop AIOps orchestration framework that connects a learned 
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\linewidth]{figs/overview.pdf}
-    \caption{\newrev{AIO-Mesh closed-loop architecture connecting telemetry, candidate selection, local admission, cloud-native lifecycle operations, and programmable steering. HARP is a replaceable candidate-selection component. The implemented admission predicates and their relationship to forwarding realization are described in the text.}}
+    \caption{\newrev{AIO-Mesh closed-loop architecture connecting telemetry, policy-side feasibility masking before HARP selects a candidate, independent runtime validation/reservation of the selected proposal, cloud-native lifecycle operations, and programmable steering. HARP is a replaceable candidate-selection component; empty/invalid masks invoke guarded fallback search, which supplies a proposal to independent admission or returns NO\_SAFE\_ACTION if no pair is found. The implemented predicates and their relationship to forwarding realization are described in the text.}}
     \label{fig:aio_mesh_architecture}
 \end{figure*}
 
@@ -383,7 +393,7 @@ The safety boundary enforces the distinction between candidate decisions and adm
 
 The distinction between an unsafe candidate and an admitted violation is central to AIO-Mesh. Under overload, many candidate decisions may be infeasible because \newrev{compute resources are exhausted or requested SID depth exceeds a checked profile limit}. This is not itself a safety failure. The failure occurs only when such a candidate is admitted and installed in the data plane. AIO-Mesh is therefore designed to convert unsafe candidates into explicit admission rejections before they become data-plane behavior.
 
-\newrev{The runtime admission boundary evaluates each proposed placement--routing pair against residual CPU and memory capacity and the configured MSD predicate. Policy-side masking reduces the candidate set; admission independently checks the selected pair and reserves its local resources. A process-level lock serializes local reservations. Admission compares the decision snapshot version with the current local reservation state under that lock. The check covers local updates before reservation. An optional \texttt{CORE\_ROUTER\_TELEMETRY\_TTL\_S} setting rejects admission when ingested resource telemetry is older than its configured age; no default TTL is imposed when this setting is absent. External telemetry not yet ingested and changes during deployment or steering remain outside this check. If neither the selected proposal nor the guarded fallback proposal passes the configured checks, the runtime returns \texttt{NO\_SAFE\_ACTION}; this means no attempted proposal passed, not that global infeasibility was proved. The simulator benchmarks report these pair-level predicates as proposed, rejected, and admitted outcomes.}
+\newrev{The runtime admission boundary evaluates each proposed placement--routing pair against residual CPU and memory capacity and the configured MSD predicate. Policy-side masking reduces the candidate set; admission independently checks the selected pair and reserves its local resources. A process-level lock serializes local reservations. Admission compares the decision snapshot version with the current local reservation state under that lock. The check covers local updates before reservation. An optional \texttt{CORE\_ROUTER\_TELEMETRY\_TTL\_S} setting rejects admission when ingested resource telemetry is older than its configured age; no default TTL is imposed when this setting is absent. The age check compares local monotonic ingestion timestamps for the required resource fields; it does not establish freshness at the remote source. Archived admission-run manifests record the TTL option as unset, and effective backend TTL configuration was not independently archived for every campaign. No retained campaign fault-injection record quantifies stale telemetry or version-mismatch outcomes, so we claim the local check mechanism rather than an experimentally established freshness guarantee. External telemetry not yet ingested and changes during deployment or steering remain outside this check. If neither the selected proposal nor the guarded fallback proposal passes the configured checks, the runtime returns \texttt{NO\_SAFE\_ACTION}; this means no attempted proposal passed, not that global infeasibility was proved. The simulator benchmarks report these pair-level predicates as proposed, rejected, and admitted outcomes.}
 
 \newrev{For requests with explicit ingress information, Section~\ref{subsec:data_plane_interface} describes the additional checks on the materialized path.}
 
@@ -394,7 +404,7 @@ For admitted actions, AIO-Mesh invokes cloud-native lifecycle operations. \newre
 
 This separation keeps responsibilities clear. The policy selects a \newrev{candidate} orchestration intent; the lifecycle layer executes deployment and migration workflows; and the SRv6/P4 controller realizes the forwarding behavior. The architecture does not rely on an unqualified zero-downtime claim. Make-before-break sequencing is a safety-preserving control mechanism, while strict zero-downtime migration would require packet-level evidence such as TCP continuity or packet-capture validation.
 
-\newrev{The architecture includes Kubernetes lifecycle control and a network-control interface for SRv6/P4 configuration. Section~\ref{subsec:testbed_validation} reports complementary Hardware-in-the-Loop (HIL) protocols: a 12-hour control-plane run without deployment or migration, request-correlated single-VNF campaigns with Tekton and BMv2 packet probes, two three-hour occupancy runs combining admission, readiness sampling, and probes to previously steered VNFs, and a separate three-hour exact-old vVOC replacement campaign with per-cycle HTTP request probes across each migration.}
+\newrev{The architecture includes Kubernetes lifecycle control and a network-control interface for SRv6/P4 configuration. Section~\ref{subsec:testbed_validation} reports complementary Hardware-in-the-Loop (HIL) protocols: a 12-hour control-plane run without deployment or migration, request-correlated single-VNF campaigns with Tekton and BMv2 packet probes, two three-hour occupancy runs combining admission, readiness sampling, and probes to previously steered VNFs, a separate three-hour exact-old vVOC replacement campaign with per-cycle HTTP request probes across each migration, and an opt-in configured two-relay chain experiment.}
 
 \subsection{Programmable Data-Plane Interface}
 \label{subsec:data_plane_interface}
@@ -580,14 +590,14 @@ z_a, & M_t(a)=1,\\
 \newrev{\pi_\theta^{M}(a\mid s_t)=\frac{\exp(\tilde{z}_a)}{\sum_{b\in\mathcal{A}}\exp(\tilde{z}_b)},\quad\mathcal F_{loc}(s_t)\ne\emptyset.}\label{eq:masked_policy}
 \end{equation}
 
-\newrev{The distribution in Eq.~\eqref{eq:masked_policy} is defined only for a nonempty feasible set. Empty masks follow the separate handling in Section~\ref{subsec:harp_admission}; independent admission can reject a proposal regardless of its generation mechanism. The main policy and the masked Full, MLP, and NoAdapt variants optimize the masked policy using proximal policy optimization (PPO)~\cite{schulman2017proximal}. NoMask and SoftMSD optimize the unmasked distribution \(\pi_\theta\); the PPO likelihood ratio uses the distribution applicable to each variant. At evaluation, HARP selects the highest-scoring allowed pair from the same flat N² action distribution. The archived factorized-head checkpoints belong to the superseded benchmark lineage.} With
+\newrev{The distribution in Eq.~\eqref{eq:masked_policy} is defined only for a nonempty feasible set. Empty masks follow the separate handling in Section~\ref{subsec:harp_admission}; independent admission can reject a proposal regardless of its generation mechanism. The main policy and the masked Full, MLP, and NoAdapt variants optimize the masked policy using proximal policy optimization (PPO)~\cite{schulman2017proximal}. NoMask and SoftMSD optimize the unmasked distribution \(\pi_\theta\). For each stored rollout mask, the PPO ratio uses the implementation log-probabilities $\ell_\theta^\star$ and $\ell_{\theta_{old}}^\star$ for the same execution case: nonempty masked ($M$), unmasked ($U$), or all-false numerical fallback ($F$). At evaluation, HARP selects the highest-scoring allowed pair from the same flat N² action distribution. The archived factorized-head checkpoints belong to the superseded benchmark lineage.} With
 \begin{equation}
 \color{revisiongreen}
     \rho_t(\theta)=
-    \frac{\pi_\theta^{\star}(a_t\mid s_t)}
-    {\pi_{\theta_{old}}^{\star}(a_t\mid s_t)},\quad\star\in\{M,\mathrm{unmasked}\},
+    \frac{\exp\!\left[\ell_\theta^{\star}(a_t\mid s_t,M_t)\right]}
+    {\exp\!\left[\ell_{\theta_{old}}^{\star}(a_t\mid s_t,M_t)\right]},\quad\star\in\{M,U,F\},
 \end{equation}
-where \(\pi^{\mathrm{unmasked}}=\pi\), the clipped objective is
+where $\ell^M=\log\pi^M$ for a nonempty mask, $\ell^U=\log\pi$ for an unmasked variant, and $\ell^F$ is the numerical fallback log-probability described in Section~\ref{subsec:harp_admission}. The rollout buffer stores $M_t$ and the old log-probability, and the update reuses that mask. The clipped objective is
 \begin{equation}
 \begin{aligned}
 \mathcal{L}^{\mathrm{CLIP}}(\theta)
@@ -625,7 +635,7 @@ This adaptive penalty regulates soft service-level pressure without weakening ha
 
 \subsection{Admission and Migration Semantics}
 \label{subsec:harp_admission}
-\newrev{Empty masks have different handling in the three execution contexts. During masked training, the environment returns its all-false mask to MaskablePPO. In the retained evaluation implementation (sb3-contrib 2.7.1 with float32 logits), the categorical distribution substitutes a finite logit of \(-10^8\) for every masked action; an all-false mask consequently gives a uniform numerical sampling fallback, not the distribution defined in Eq.~\eqref{eq:masked_policy}. For such rollout samples, the old log-probability and the update-time new log-probability are both computed from that same all-false mask, yielding the uniform fallback likelihood ratio; this does not make the fallback a sample from Eq.~\eqref{eq:masked_policy}. The simulator's configured admission checks still evaluate the sampled action. NoMask and SoftMSD instead expose an all-true mask, and the SoftMSD diagnostic can disable MSD admission.}
+\newrev{Empty masks have different handling in the three execution contexts. During masked training, the environment returns its all-false mask to MaskablePPO. In the retained evaluation implementation (sb3-contrib 2.7.1 with float32 logits), the categorical distribution substitutes a finite logit of \(-10^8\) for every masked action; an all-false mask consequently gives a uniform numerical sampling fallback, not the distribution defined in Eq.~\eqref{eq:masked_policy}. For such samples, the rollout buffer stores the all-false mask and old implementation log-probability; update-time evaluation reuses the mask. Both log-probabilities are then independent of the actor logits and equal, so Eq.~(24) yields $\rho_t=1$. Float32 normalization can round the stored log-probability away from $-\log(N^2)$ even though sampling probabilities are uniform; the ratio uses the actual stored and recomputed values. This numerical fallback is distinct from both the unmasked actor softmax and Eq.~\eqref{eq:masked_policy}. The simulator's configured admission checks still evaluate the sampled action. NoMask and SoftMSD instead expose an all-true mask, and the SoftMSD diagnostic can disable MSD admission.}
 
 \newrev{During simulator evaluation, the benchmark explicitly replaces an empty prediction mask with an all-true mask and obtains an unmasked deterministic proposal; the recorded mask remains empty. Admission evaluates that proposal after the normal simulator transition, including pending TTL expiry, so an empty pre-step mask need not imply rejection. In the live runtime, an empty or malformed mask invokes a guarded CPU-, memory-, and MSD-feasible search instead of masked inference. If this search finds no pair, it propagates a hard-constraint failure returned as \texttt{NO\_SAFE\_ACTION}; otherwise the fallback proposal still passes independent validation and reservation.}
 
@@ -665,7 +675,7 @@ Algorithm~\ref{alg:harp_decision} summarizes the HARP decision procedure. The al
 HARP is therefore not a packet-level path-programming algorithm. It is a topology-aware, hardware-constrained policy that ranks \newrev{locally feasible placement--routing proposals}. The controller realizes the chosen action \newrev{using the explicit-ingress path compiler where applicable}, and the AIO-Mesh admission layer remains responsible for final validation before actuation.
 
 \paragraph{Computational complexity}\label{subsec:harp_complexity}
-\newrev{The current main and ablation actors produce \(N^2\) logits directly, and the pair mask requires \(\Theta(N^2)\) storage and processing. Archived legacy checkpoints with \(2N\) factorized outputs require an adapter and are excluded from the current primary benchmark. The graph-encoding term depends on the actual encoder, adjacency representation and attention implementation. Table~\ref{tab:harp_component_timing} separates candidate construction, selection, and admission validation at 25/50/100 nodes; Figure~\ref{fig:policy_cost_scalability} plots candidate-construction and total decision P95. The timing experiments in Section~\ref{subsec:decision_cost} report simulator decision costs and feasible-set scaling on synthetic grids.}
+\newrev{The current main and ablation actors produce \(N^2\) logits directly, and the pair mask requires \(\Theta(N^2)\) storage and processing. Archived legacy checkpoints with \(2N\) factorized outputs require an adapter and are excluded from the current primary benchmark. The graph-encoding term depends on the actual encoder, adjacency representation and attention implementation. Table~\ref{tab:decision_latency_scalability} separates candidate construction, selection, and admission validation at 25/50/100 nodes; Figure~\ref{fig:policy_cost_scalability} plots candidate-construction and total decision P95. The timing experiments in Section~\ref{subsec:decision_cost} report simulator decision costs and feasible-set scaling on synthetic grids.}
 
 \section{Experiments and Evaluation}
 \label{sec:evaluation}
@@ -673,11 +683,11 @@ This section evaluates safe admission under stress, topology sensitivity, compon
 
 \subsection{Experimental Setup}
 \label{subsec:experimental_setup}
-\newrev{The simulation uses the 10-node Vietnam, 14-node NSFNET, and 23-node GEANT2 profiles. Their configured adjacency has 45, 91, and 253 undirected edges: all three are complete coordinate-derived latency graphs, not physical backbone edge lists. Each node has 100 CPU and RAM units; modeled links initially have 10,000 Mbps. Main policies use fixed topology-specific flat \(N^2\) checkpoints and saved normalizers. Each topology--policy--workload condition uses 20 evaluation seeds and 3,000 steps. Policies share the offered trace within each seed; the primary Bursty generator repeats its trace across seeds. The deviations therefore describe evaluation variation conditional on the checkpoints and offered traces. Supplementary Table~S2 records the separate benchmark, ablation, load, and occupancy protocols.}
+\newrev{The simulation uses the 10-node Vietnam, 14-node NSFNET, and 23-node GEANT2 profiles. Their configured adjacency has 45, 91, and 253 undirected edges: all three are complete coordinate-derived latency graphs, not physical backbone edge lists. Each node has 100 CPU and RAM units; modeled links initially have 10,000 Mbps. Main policies use fixed topology-specific flat \(N^2\) checkpoints and saved normalizers. Each topology--policy--workload condition uses 20 evaluation seeds and 3,000 steps. Policies share the offered trace within each seed; the primary Bursty generator repeats its trace across seeds. The deviations therefore describe evaluation variation conditional on the checkpoints and offered traces.}
 
 \newrev{Elephant stress uses Heavy-tail traffic, Burst surge uses Bursty traffic, and Chaos has its own state-switching generator. The stress benchmark uses arrival probability 1.0 and request time-to-live (TTL) 100--500 steps. Demand, service class, and requested depth come from the telecom trace, modified by the workload generator. Synthetic 25-, 50-, and 100-node substrates additionally test size-matched policies. The HIL testbed combines MicroK8s, Tekton, Mininet, ten BMv2 switches, and SRv6 steering; BMv2 is a software target.}
 
-\newrev{Paired seed-level acceptance contrasts use two-sided exact conditional sign-flip Wilcoxon signed-rank tests~\cite{wilcoxon1945}: zero differences are dropped, tied absolute differences receive average ranks, and all-zero contrasts have \(p=1\) and remain in the Holm family. Pointwise percentile-bootstrap 95\% CIs use 20,000 paired resamples and are not multiplicity-adjusted. Holm correction~\cite{holm1979} applies separately to each nine-cell stress comparison family, the 21 combined-intensity contrasts, and the 15 fixed-profile arrival contrasts. Rank-biserial effects describe signed rank balance. Policies may follow different state trajectories despite matched offered traces.}
+\newrev{Paired seed-level acceptance contrasts use two-sided exact conditional sign-flip Wilcoxon signed-rank tests~\cite{wilcoxon1945}: zero differences are dropped, tied absolute differences receive average ranks, and all-zero contrasts have \(p=1\) and remain in the Holm family. Pointwise percentile-bootstrap 95\% CIs use 20,000 paired resamples and are not multiplicity-adjusted. Holm correction~\cite{holm1979} applies separately to each nine-cell stress comparison family, the 21 combined-intensity contrasts, and the 15 fixed-profile arrival contrasts. Rank-biserial effects describe signed rank balance. Policies may follow different state trajectories despite matched offered traces. For the stress contrasts, safe-admission counts are reconstructed from the unrounded rates and 3,000 offered requests (reconstruction tolerance $10^{-8}$ request); zeros and absolute-difference ties are then exact on the integer count differences. We enumerate all $2^m$ sign assignments for the $m$ nonzero differences. An all-zero contrast has rank-biserial effect 0. The 20,000-resample stress bootstrap uses seeds 20261121--20261138 in topology--workload--baseline order and empirical percentile order statistics 500 and 19,500.}
 
 \subsection{Baselines, Ablation Variants, and Metrics}
 \label{subsec:baselines_metrics}
@@ -693,7 +703,7 @@ To test behavior under progressive saturation, we vary offered load. \newrev{Fig
 
 \subsection{Simulation Results across Distributed Topologies}
 \label{subsec:simulation_results}
-\newrev{Table~\ref{tab:simulation_acceptance_summary} reports the protected comparisons. SAF-H has higher mean acceptance in all Vietnam/NSFNET conditions and GEANT2 Chaos; HARP has higher means in GEANT2 Elephant stress and Burst surge. The paired HARP--SAF-H contrasts in Table~\ref{tab:benchmark_paired_statistics} support a workload-dependent interpretation. HARP's Burst-surge improvement on GEANT2 is 0.808 percentage points, whereas the Elephant-stress contrast is inconclusive. HARP exceeds CSPF in all nine cell means; Supplementary Table~S3 reports the paired tests. The Greedy--DAI action audit explains coincident acceptance without equating their complete placement--route actions.}
+\newrev{Table~\ref{tab:simulation_acceptance_summary} reports the protected comparisons. SAF-H has higher mean acceptance in all Vietnam/NSFNET conditions and GEANT2 Chaos; HARP has higher means in GEANT2 Elephant stress and Burst surge. The paired HARP--SAF-H and HARP--CSPF contrasts in Table~\ref{tab:benchmark_paired_statistics} support a workload-dependent interpretation. HARP's Burst-surge improvement over SAF-H on GEANT2 is 0.808 percentage points, whereas the Elephant-stress contrast is inconclusive. HARP exceeds CSPF in all nine cell means. After Holm correction, HARP has one significant win, six significant losses, and two inconclusive stress contrasts against SAF-H; against CSPF it has eight significant wins and one inconclusive contrast. The Greedy--DAI action audit explains coincident acceptance without equating their complete placement--route actions.}
 
 \begin{table}[t]
 \centering
@@ -728,26 +738,36 @@ HARP & \textbf{64.77}\textsuperscript{$\pm$0.65} & \textbf{80.49}\textsuperscrip
 \end{table}
 
 \begin{table}[t]
-\color{revisiongreen}
 \centering
-\caption{\newrev{HARP--SAF-H acceptance differences ($\Delta$, percentage points; 20 paired seeds). Intervals: pointwise bootstrap 95\% CI (no multiplicity adjustment); $p_H$: Wilcoxon $p$ with Holm correction across nine conditions; $r$: rank-biserial effect. Profiles E/B/C follow Table~\ref{tab:simulation_acceptance_summary}.}}
+\caption{\newrev{Statistical comparison against feasibility-aware heuristics. Entries are paired HARP-minus-baseline safe-acceptance differences (percentage points; 20 matched seeds). CIs are pointwise bootstrap 95\% and unadjusted for multiplicity. Exact two-sided signed-rank tests use Holm correction separately across the nine conditions for each baseline; $r$ is the rank-biserial effect. Positive differences favor HARP.}}
 \label{tab:benchmark_paired_statistics}
 \scriptsize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{4pt}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{llrrrr}
+\begin{tabular}{ll l r l r r}
 \toprule
-Network & Profile & $\Delta$ & 95\% CI & $p_H$ & $r$ \\
+Baseline & Network & Profile & $\Delta$ & 95\% CI & $p_H$ & $r$ \\
 \midrule
-Vietnam & E & -1.335 & [-1.603, -1.052] & 2.29e-05 & -0.990 \\
-Vietnam & B & -1.185 & [-1.340, -1.027] & 1.72e-05 & -1.000 \\
-Vietnam & C & -1.108 & [-1.277, -0.945] & 1.72e-05 & -1.000 \\
-NSFNET & E & -0.540 & [-0.715, -0.370] & 0.000523 & -0.989 \\
-NSFNET & B & -0.868 & [-1.050, -0.683] & 1.72e-05 & -1.000 \\
-NSFNET & C & -0.842 & [-1.055, -0.618] & 4.77e-05 & -0.971 \\
-GEANT2 & E & 0.103 & [-0.093, 0.287] & 0.171 & 0.358 \\
-GEANT2 & B & 0.808 & [0.645, 0.978] & 0.000523 & 1.000 \\
-GEANT2 & C & -0.242 & [-0.460, -0.028] & 0.0537 & -0.579 \\
+\multicolumn{7}{l}{\textit{HARP $-$ SAF-H}} \\
+SAF-H & Vietnam & E & -1.335 & [-1.603, -1.052] & 2.29e-05 & -0.990 \\
+SAF-H & Vietnam & B & -1.185 & [-1.340, -1.027] & 1.72e-05 & -1.000 \\
+SAF-H & Vietnam & C & -1.108 & [-1.277, -0.945] & 1.72e-05 & -1.000 \\
+SAF-H & NSFNET & E & -0.540 & [-0.715, -0.370] & 3.05e-05 & -0.989 \\
+SAF-H & NSFNET & B & -0.868 & [-1.050, -0.683] & 1.72e-05 & -1.000 \\
+SAF-H & NSFNET & C & -0.842 & [-1.055, -0.618] & 3.05e-05 & -0.971 \\
+SAF-H & GEANT2 & E & 0.103 & [-0.093, 0.287] & 0.178 & 0.358 \\
+SAF-H & GEANT2 & B & 0.808 & [0.645, 0.978] & 2.29e-05 & 1.000 \\
+SAF-H & GEANT2 & C & -0.242 & [-0.460, -0.028] & 0.0531 & -0.574 \\
+\multicolumn{7}{l}{\textit{HARP $-$ CSPF}} \\
+CSPF & Vietnam & E & 0.392 & [0.215, 0.577] & 0.00121 & 0.814 \\
+CSPF & Vietnam & B & 0.872 & [0.603, 1.130] & 0.000134 & 0.943 \\
+CSPF & Vietnam & C & 0.650 & [0.477, 0.828] & 3.05e-05 & 1.000 \\
+CSPF & NSFNET & E & 0.672 & [0.487, 0.867] & 4.01e-05 & 0.981 \\
+CSPF & NSFNET & B & 0.742 & [0.560, 0.932] & 1.72e-05 & 1.000 \\
+CSPF & NSFNET & C & 0.902 & [0.655, 1.143] & 4.58e-05 & 0.989 \\
+CSPF & GEANT2 & E & 0.518 & [0.305, 0.718] & 0.000778 & 0.857 \\
+CSPF & GEANT2 & B & 0.183 & [0.045, 0.328] & 0.0588 & 0.481 \\
+CSPF & GEANT2 & C & 0.623 & [0.425, 0.832] & 0.000153 & 0.947 \\
 \bottomrule
 \end{tabular}%
 }
@@ -755,7 +775,7 @@ GEANT2 & C & -0.242 & [-0.460, -0.028] & 0.0537 & -0.579 \\
 
 \subsection{Ablation Study}
 \label{subsec:ablation_study}
-\newrev{Table~\ref{tab:vietnam_ablation_summary} uses 20 seeds per Vietnam workload and separately trained variants. Full uses graph attention (GAT), masking, and adaptive penalties; MLP changes the encoder, NoMask removes policy masking, and NoAdapt fixes the SLA coefficient. SoftMSD uses an MSD reward penalty without policy masking. The MSD-off diagnostics disable only MSD admission, retaining other resource checks. Enabling admission removes observed admitted violations from the penalty-only configuration. MLP achieves slightly higher mean acceptance and lower decision P95 than Full in these two workloads, so the results do not establish a general GAT advantage. Full and NoAdapt have similar mean acceptance. Supplementary Table~S4 extends Full-policy timing to ten topology--workload conditions.}
+\newrev{Table~\ref{tab:vietnam_ablation_summary} uses 20 seeds per Vietnam workload and separately trained variants. Full uses graph attention (GAT), masking, and adaptive penalties; MLP changes the encoder, NoMask removes policy masking, and NoAdapt fixes the SLA coefficient. SoftMSD uses an MSD reward penalty without policy masking. The MSD-off diagnostics disable only MSD admission, retaining other resource checks. Enabling admission removes observed admitted violations from the penalty-only configuration. MLP achieves slightly higher mean acceptance and lower decision P95 than Full in these two workloads, so the results do not establish a general GAT advantage. Full and NoAdapt have similar mean acceptance.}
 
 \begin{table}[t]
 \centering
@@ -793,83 +813,76 @@ NoAdapt & 56.52\textsuperscript{$\pm$0.59} & 2.254\textsuperscript{$\pm$0.062} &
 
 \subsection{Matched-Trace Candidate Pruning and Admission}
 \label{subsec:mask_admission}
-\newrev{The matched-trace ablation covers three topologies, four workloads, 20 seeds, and 3,000 steps per cell: 720,000 offered requests per variant. Table~\ref{tab:proposal_violations} separates proposed from admitted violations. Full and NoMask both retain zero admitted violations with admission enabled; MSD bypass yields 9 admitted MSD-invalid actions for NoMask and 182 for SoftMSD. Distinct trained variants limit causal attribution to masking alone. Supplementary Table~S5 reports pruning, empty-mask frequency, and acceptance; S12 cross-tabulates mask emptiness and rejection: there were zero rejections when the pre-step mask was nonempty across its 180,000 offered decisions. Full’s 41.642\% proposed hard-invalid union is a separate aggregate and can include empty-mask fallback proposals; it is not derivable from, or equivalent to, the marginal empty-mask percentage. A post-expiry-mask simulator intervention has CIs including zero and does not establish a systematic acceptance benefit or justify a deployed state-order change.}
+\newrev{The matched-trace ablation covers three topologies, four workloads, 20 seeds, and 3,000 steps per cell: 720,000 offered requests per variant. Table~\ref{tab:proposal_violations} combines pooled proposed/admitted violation rates with the HARP Full mask and pre-step rejection audit. Full and NoMask both retain zero admitted violations with admission enabled; MSD bypass yields 9 admitted MSD-invalid actions for NoMask and 182 for SoftMSD. Distinct trained variants limit causal attribution to masking alone. Across the separate 180,000-decision pre-step audit, no request was rejected when the mask was nonempty. Full’s 41.642\% proposed hard-invalid union is a separate aggregate and can include empty-mask fallback proposals; it is not derivable from, or equivalent to, the marginal empty-mask percentage. Panel A pools 720,000 decisions per variant; Panel B separately combines masking means from 80 seed--workload cells per topology and counts from a 60,000-decision Bursty audit per topology. TTL-resolved counts pre-step empty masks that become nonempty after counterfactual pending TTL expiry, not admissions. The already selected unmasked fallback need not be among the newly feasible pairs: empty-mask non-rejections total only 141, 37, and 42, respectively, versus 1,422, 971, and 556 mask recoveries. All audited offered steps have terminal accepted/rejected outcomes; no nonempty-mask rejection was observed. A separate retained post-expiry-mask sensitivity check changed mean acceptance by +0.065, -0.005, and +0.085 percentage points on Vietnam, NSFNET, and GEANT2; all three paired bootstrap CIs included zero, so it does not establish a systematic benefit or a deployed runtime fix.}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\caption{\newrev{Proposed and admitted hard violations (\%; 720,000 simulator steps per variant across topologies, workloads, and seeds). CPU/RAM/bandwidth (BW)/MSD proposal rates overlap; Union counts requests with any proposed hard violation, and Admitted reports admitted hard violations. Every rate, including Admitted, divides by all 720,000 offered requests, not only admitted requests.}}
+\caption{\newrev{Candidate infeasibility and runtime safety enforcement. Top: proposed CPU/RAM/BW/MSD violations and admitted violations over 720,000 simulator decisions per variant. Constraint rates overlap; Union counts each request once, and every rate uses offered requests as denominator. Bottom: HARP Full mask/pruning means over 80 seed--workload cells per topology; mask/rejection counts are from a separate 60,000-decision pre-step audit per topology.}}
 \label{tab:proposal_violations}
 \scriptsize
-\setlength{\tabcolsep}{3pt}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lrrrrrr}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrr}
 \toprule
-Variant & CPU & RAM & BW & MSD & Union & Admitted \\
+\multicolumn{8}{l}{\textit{A. Pooled proposal and admission violations (\%)}} \\
+Variant & CPU & RAM & BW & MSD & Union & Admitted & \\
 \midrule
-% Inlined from generated/table10_rows.tex
-Full & 41.641 & 6.069 & 0.000 & 0.029 & 41.642 & 0.000 \\
-MLP & 41.415 & 1.564 & 0.000 & 0.122 & 41.416 & 0.000 \\
-NoAdapt & 41.798 & 5.685 & 0.000 & 0.000 & 41.799 & 0.000 \\
-NoMask & 75.139 & 3.653 & 0.000 & 0.002 & 75.168 & 0.000 \\
-NoMask (MSD off) & 75.146 & 3.633 & 0.000 & 0.001 & 75.175 & 0.001 \\
-SoftMSD (MSD off) & 68.214 & 2.863 & 0.000 & 0.328 & 68.271 & 0.025 \\
-SoftMSD (MSD on) & 68.136 & 2.819 & 0.000 & 0.352 & 68.198 & 0.000 \\
-
+Full & 41.641 & 6.069 & 0.000 & 0.029 & 41.642 & 0.000 & \\
+MLP & 41.415 & 1.564 & 0.000 & 0.122 & 41.416 & 0.000 & \\
+NoAdapt & 41.798 & 5.685 & 0.000 & 0.000 & 41.799 & 0.000 & \\
+NoMask & 75.139 & 3.653 & 0.000 & 0.002 & 75.168 & 0.000 & \\
+NoMask (MSD off) & 75.146 & 3.633 & 0.000 & 0.001 & 75.175 & 0.001 & \\
+SoftMSD (MSD off) & 68.214 & 2.863 & 0.000 & 0.328 & 68.271 & 0.025 & \\
+SoftMSD (MSD on) & 68.136 & 2.819 & 0.000 & 0.352 & 68.198 & 0.000 & \\
+\midrule
+\multicolumn{8}{l}{\textit{B. HARP Full masking and pre-step rejection audit}} \\
+Topology & All pruned (\%) & Empty mask (\%) & Pruned if nonempty (\%) & Empty masks (n) & Rejected, empty (n) & Rejected, nonempty (n) & TTL-resolved (n) \\
+\midrule
+Vietnam & 84.20$\pm$2.76 & 52.68 & 66.61 & 25,547 & 25,406 & 0 & 1,422 \\
+NSFNET & 80.94$\pm$3.55 & 43.23 & 66.42 & 19,591 & 19,554 & 0 & 971 \\
+GEANT2 & 74.72$\pm$4.72 & 29.32 & 64.24 & 11,750 & 11,708 & 0 & 556 \\
 \bottomrule
 \end{tabular}%
 }
-\end{table}
+\end{table*}
 
 \subsection{Hardware-in-the-Loop Testbed Validation}
 \label{subsec:testbed_validation}
-\newrev{Figure~\ref{fig:testbed_architecture_eval} shows the testbed. We distinguish admission-only operation, request-correlated actuation, and probes to previously steered VNFs. In the 12-hour sequential run, 1,455 of 12,325 requests were admitted; all seven baseline Deployments were Ready in 720 samples, with no timeout. Client application programming interface (API) round-trip time (RTT) P95 was 169.95 ms. Among admitted requests, inference P95 was 117.73 ms and admission-validation P95 was 29.47 ms; these separate percentiles cannot be added. The run requested no deployment and sent no BMv2 probes (Supplementary Table~S6).}
+\newrev{Figure~\ref{fig:testbed_architecture_eval} and Table~\ref{tab:hil_e2e} summarize the testbed validation. We distinguish admission-only operation, request-correlated actuation, and probes to previously steered VNFs. In the 12-hour sequential run, 1,455 of 12,325 requests were admitted; all seven baseline Deployments were Ready in 720 samples, with no timeout. Client application programming interface (API) round-trip time (RTT) P95 was 169.95 ms. Among admitted requests, inference P95 was 117.73 ms and admission-validation P95 was 29.47 ms; these separate percentiles cannot be added. The run requested no deployment and sent no BMv2 probes.}
 
-\newrev{A separate no-reset live admission-only sweep measured 30 selection-only requests on the 10-node testbed, ten each at concurrency 1, 2, and 4. The backend admission-validation timer, which includes the reservation call under the local lock, state mutation, and durable checkpoint, had P95 values of 35.05, 28.60, and 26.24~ms, respectively; HTTP RTT P95 was 220.18, 311.09, and 463.47~ms. All 30 accepted reservations were verified as pending and unactuated, then released by their exact returned VNF names. The runner manifest records Python 3.8.10 on Linux 5.4.0; package versions were not captured. This measures the current live profile and excludes deployment, steering, and packet forwarding (Supplementary Table~S30).}
+\newrev{A separate no-reset live admission-only sweep measured 30 selection-only requests on the 10-node testbed, ten each at concurrency 1, 2, and 4. The backend admission-validation timer, which includes the reservation call under the local lock, state mutation, and durable checkpoint, had P95 values of 35.05, 28.60, and 26.24~ms, respectively; HTTP RTT P95 was 220.18, 311.09, and 463.47~ms. All 30 accepted reservations were verified as pending and unactuated, then released by their exact returned VNF names. The runner manifest records Python 3.8.10 on Linux 5.4.0; package versions were not captured. This exploratory ten-request-per-level sweep measures the current live profile and excludes deployment, steering, and packet forwarding; its small-sample P95 estimates do not establish tail latency under sustained high load.}
 
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\linewidth]{figs/testbed.pdf}
-    \caption{\newrev{AIO-Mesh testbed components, including MicroK8s, Tekton, Mininet, BMv2 P4 switches, SRv6 interfaces, and runtime admission control. The diagram shows architecture; measured quantities are reported in Tables~\ref{tab:hil_e2e}--\ref{tab:hil_stability_summary}.}}
+    \caption{\newrev{AIO-Mesh testbed components, including MicroK8s, Tekton, Mininet, BMv2 P4 switches, SRv6 interfaces, and runtime admission control. The policy feasibility mask precedes HARP action selection; the selected pair then passes independent runtime validation/reservation. Only admitted proposals proceed to deployment or steering, while the 409 rejection branch does not actuate. The diagram shows architecture; measured quantities are reported in Tables~\ref{tab:hil_e2e}--\ref{tab:hil_msd}.}}
     \label{fig:testbed_architecture_eval}
 \end{figure*}
 
 \newrev{The E2E campaign enabled alert-driven deployment/migration and preserved a request identifier through admission, Tekton deployment, Pod readiness, controller rule installation/readback, steering confirmation, and a 20-packet probe. Linux encapsulated the admitted SID list; BMv2 advanced it and End.DX4 delivered traffic to the selected VNF Pod. Table~\ref{tab:hil_e2e} accounts for all 398 requests. Its 231 depth mismatches violate the exact-depth contract, whereas six materialized paths exceed a switch MSD; these are different rejection predicates. The other 92 rejections comprise 43 identical ingress/placement proposals and 49 explicitly logged resilience-search failures.}
 
-\newrev{The campaign began with 39 VNFs. Its 69 admissions comprise 12 non-replacement deployments and 57 migrations, giving \(39+12+57-57=51\) final VNFs. The stopping target counted 30 active names absent from the baseline, including replacements; 21 baseline names remained. It was not a target of 30 net additions. All 69 requests reached steering confirmation and complete rule readback. In-campaign probes delivered 20/20 packets for 64 requests. Five were affected by a host-firewall fault; after correction, four still-deployed VNFs delivered 20/20 in re-probes, while the fifth had been replaced. All 57 migrations respected Ready-before-steering-before-deletion order. Pod IPs changed and continuous-flow preservation was not measured. Supplementary Table~S23 retains full components and the unpaired pre-correction campaign.}
+\newrev{The campaign began with 39 VNFs. Its 69 admissions comprise 12 non-replacement deployments and 57 migrations, giving \(39+12+57-57=51\) final VNFs. The stopping target counted 30 active names absent from the baseline, including replacements; 21 baseline names remained. It was not a target of 30 net additions. All 69 requests reached steering confirmation and complete rule readback. In-campaign probes delivered 20/20 packets for 64 requests. Five were affected by a host-firewall fault; after correction, four still-deployed VNFs delivered 20/20 in re-probes, while the fifth had been replaced. All 57 migrations respected Ready-before-steering-before-deletion order. Pod IPs changed and continuous-flow preservation was not measured.}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\caption{\newrev{Corrected-model E2E campaign. Timings are P50/P95/P99 over 69 steered requests, except API timing over all 398 requests.}}
+\caption{\newrev{End-to-end and long-running testbed validation. Readiness is from 60-second Kubernetes samples; packet probes in the three-hour admission runs target previously steered VNFs. The repeated make-before-break campaign used bounded per-cycle HTTP probe windows, not continuous traffic for three hours.}}
 \label{tab:hil_e2e}
-{\color{revisiongreen}\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\columnwidth}{@{}Xr@{}}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}l p{0.32\textwidth} X@{}}
 \toprule
-Outcome / metric & Value \\
+Campaign & Offered load / actuation & Main observed outcome \\
 \midrule
-Offered requests & 398 \\
-Admitted / steering confirmed & 69 / 69 \\
-Rejected: depth mismatch & 231 \\
-Rejected: switch MSD overflow & 6 \\
-Rejected: ingress equals placement & 43 \\
-Rejected: no feasible resilience pair & 49 \\
-All rejected & 329 \\
-Initial / final active VNFs & 39 / 51 \\
-Deployments without replacement & 12 \\
-Migrations / MBB order verified & 57 / 57 \\
-Stopping target: active names absent from baseline & 30 \\
-Rule readback complete & 69 / 69 \\
-Requests delivering 20/20 packets & 64 / 69 \\
-Probe packets received / sent & 1,280 / 1,380 \\
-API response (s) & 0.147 / 0.243 / 0.449 \\
-Deployment to Pod Ready (s) & 20.4 / 28.8 / 32.0 \\
-Rule installation/readback (s) & 0.54 / 0.80 / 1.09 \\
-Submission to steering (s) & 23.2 / 31.6 / 35.1 \\
+Request-correlated E2E & 398 requests; 69 admitted and steered; 57 migrations & 69/69 rule readback; 64/69 requests delivered 20/20 packets (1,280/1,380 packets); submission-to-steering P95 31.6 s. \\
+12 h control plane & 12,325 requests; 1,455 admitted; no deployment or forwarding probes & 7/7 baseline Deployments Ready in 720/720 samples; zero API timeout; API RTT P95 169.95 ms. \\
+3 h, saturated admission/probes & 3,084 requests; zero admitted; probes to 34 previously steered VNFs & 180/180 readiness samples; 1,800/1,800 packets; zero timeout or admitted modeled violation. \\
+3 h, released-capacity admission/probes & 3,083 requests; 209 admitted but not deployed or steered; probes to nine previously steered VNFs & 180/180 readiness samples; 1,800/1,800 packets; zero timeout or admitted modeled violation. \\
+3 h exact-old make-before-break & 18 sequential vVOC replacements at approximately 10-minute intervals & 18/18 cycles passed lifecycle checks; 4,952/4,952 request IDs received, zero loss/duplicates, 339.8 ms maximum within-cycle response gap, and zero MSD-counter increments. \\
 \bottomrule
-\end{tabularx}}
-\end{table}
+\end{tabularx}
+\end{table*}
 
-\newrev{Table~\ref{tab:hil_msd} isolates the MSD failure mode. Protected admission rejects the depth-5 path through s7 (MSD 4) without installing rules. Bypassing admission causes all 300 packets to drop at s7 with a matching counter increase. On a separately admitted depth-4 live path, injected depths 7, 9, and 11 drop at the first insufficient switch. Full paths and profile limits appear in Supplementary Table~S24. These results concern the BMv2 parser program, not carrier ASIC behavior.}
+\newrev{Table~\ref{tab:hil_msd} isolates the MSD failure mode. Protected admission rejects the depth-5 path through s7 (MSD 4) without installing rules. Bypassing admission causes all 300 packets to drop at s7 with a matching counter increase. On a separately admitted depth-4 live path, injected depths 7, 9, and 11 drop at the first insufficient switch. These results concern the BMv2 parser program, not carrier ASIC behavior.}
 
 \begin{table}[t]
 \centering
@@ -894,30 +907,18 @@ Live injection & Bypassed & 11 & 0/50 & s2 +50 \\
 \end{tabular}}}
 \end{table}
 
-\newrev{Table~\ref{tab:hil_stability_summary} summarizes the admission/probe runs. The saturated three-hour run began with 51 VNFs; after releasing 34, the other began with 17 and admitted 209 of 3,083 requests. Each run delivered 1,800/1,800 probes, respectively targeting 34 and nine previously steered VNFs; neither run logged timeouts or admitted modeled violations. The accepted requests in the released-capacity admission workload were not deployed or steered. These runs validate multi-VNF coexistence and delivery to individual VNFs, not ordered traversal by one flow through a VNF chain. Separately, a three-hour exact-old make-before-break campaign performed 18 sequential vVOC replacements at approximately 10-minute intervals. All 18 cycles passed readiness, steering, old-instance deletion, inventory/lock, and request-probe checks; 4,952/4,952 HTTP request IDs were received, the maximum within-cycle response gap was 339.8~ms, and no MSD-violation counter increment was observed. This establishes repeated request-to-actuation with zero observed request loss in 18 bounded migration probe windows for this service and testbed profile, not uninterrupted three-hour traffic, stable-address flow continuity, a general zero-downtime guarantee, multi-service coverage, or multi-day stability (Supplementary Table~S28). Supplementary Table~S26 retains the admission/probe measurements.}
+\newrev{Table~\ref{tab:hil_e2e} summarizes the admission/probe runs. The saturated three-hour run began with 51 VNFs; after releasing 34, the other began with 17 and admitted 209 of 3,083 requests. Each run delivered 1,800/1,800 probes, respectively targeting 34 and nine previously steered VNFs; neither run logged timeouts or admitted modeled violations. The accepted requests in the released-capacity admission workload were not deployed or steered. These runs validate multi-VNF coexistence and delivery to individual VNFs, not ordered traversal by one flow through a VNF chain. Separately, a three-hour exact-old make-before-break campaign performed 18 sequential vVOC replacements at approximately 10-minute intervals. All 18 cycles passed readiness, steering, old-instance deletion, inventory/lock, and request-probe checks; 4,952/4,952 HTTP request IDs were received, the maximum within-cycle response gap was 339.8~ms, and no MSD-violation counter increment was observed. This establishes repeated request-to-actuation with zero observed request loss in 18 bounded migration probe windows for this service and testbed profile, not uninterrupted three-hour traffic, stable-address flow continuity, a general zero-downtime guarantee, multi-service coverage, or multi-day stability.}
 
-\begin{table}[t]
-\centering
-\caption{\newrev{Multi-hour HIL summaries. Ready counts samples with every baseline Deployment Ready; packets target previously steered VNFs. The 12-hour run sent no probes.}}
-\label{tab:hil_stability_summary}
-{\color{revisiongreen}\footnotesize
-\setlength{\tabcolsep}{3pt}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lrrrr}
-\toprule
-Run & Req. & Adm. & Ready & Probes Rx/Tx \\
-\midrule
-12 h, API & 12,325 & 1,455 & 720/720 & --- \\
-3 h, saturated & 3,084 & 0 & 180/180 & 1,800/1,800 \\
-3 h, released & 3,083 & 209 & 180/180 & 1,800/1,800 \\
-\bottomrule
-\end{tabular}}}
-\end{table}
+
+
+\newrev{A separate opt-in chain experiment used the framework's dedicated Tekton pipeline to deploy two instrumented relay Pods and verify their readiness. Three SRv6/P4 legs followed s1$\rightarrow$s6, s6$\rightarrow$s9, and s9$\rightarrow$s10, each with SID depth 2. A three-packet pilot and a 20-packet follow-up completed at both Pods and egress, with matching inner-IPv4-byte hashes at the source, each Pod, gateway returns, and egress. P4 advance/terminal counter increments matched the 23 packets, with no MSD-violation increment. UDP envelopes connected Mininet gateways to the Kubernetes Pods and were accounted for separately from the P4 legs. The opt-in runner linked this experiment to a successful pair-level HARP request by run/flow ID and evidence hashes; that pair's s1$\rightarrow$s2 path did not configure or admit the three-leg chain. This establishes ordered execution of a configured two-relay chain on the testbed. The relays do not exercise production firewall/IDPS logic, and the experiment does not establish full-chain HARP selection or a single admission-to-chain transaction.}
+
+\newrev{In the repeated lifecycle run, \texttt{exact-old} names a tracked, Ready instance of the requested service, and the replacement is the unique VNF returned by that request. Each cycle first obtains at least two successful old-endpoint HTTP \texttt{/echo} responses, then probes until 10~s after old Deployment absence. Recorded mean send intervals are 0.233--0.236~s, including a 0.2-s sleep after each response. After steering confirmation, the client changes its /32 SRv6 route from the old Pod IP to the Ready replacement Pod IP. Reception requires a unique issued request ID, HTTP 200, and the expected service role. The maximum gap spans consecutive successful response timestamps within a cycle; it excludes the roughly ten-minute intervals separating probe windows.}
 
 \subsection{Sensitivity to Offered Load and Background Occupancy}
 \label{subsec:hardware_safe_admission}
 \label{subsec:scalability_path_sensitivity}
-\newrev{The combined-intensity sweep varies arrival probability up to 1.0, then scales CPU/RAM demand, requested depth, and TTL above 1.0. It is not a pure arrival-rate experiment. Figure~\ref{fig:load_sweep} reports four protected policies; Supplementary Table~S7 also includes CSPF. All protected runs admitted zero modeled hard violations. Paired contrasts and unprotected results are in S15--S18. The Bursty offered trace repeats across evaluation seeds in this primary protocol.}
+\newrev{The combined-intensity sweep varies arrival probability up to 1.0, then scales CPU/RAM demand, requested depth, and TTL above 1.0. It is not a pure arrival-rate experiment. Figure~\ref{fig:load_sweep} reports the four protected policies. All protected runs admitted zero modeled hard violations. The Bursty offered trace repeats across evaluation seeds in this primary protocol. Of the 21 HARP--SAF-H topology--intensity contrasts, 12 favor HARP significantly after Holm correction, none favor SAF-H significantly, and nine are inconclusive. At intensity 1.2, mean differences are 2.515, 3.213, and 3.680 percentage points on Vietnam, NSFNET, and GEANT2 (pointwise paired bootstrap 95\% CIs [2.415, 2.618], [3.070, 3.357], and [3.585, 3.770]; Holm-adjusted $p=4.01\times10^{-5}$ for each).}
 
 \begin{figure*}[t]
 \centering
@@ -926,7 +927,7 @@ Run & Req. & Adm. & Ready & Probes Rx/Tx \\
 \label{fig:load_sweep}\label{fig:vn_load_sweep}
 \end{figure*}
 
-\newrev{The separate fixed-profile experiment changes arrival probability from 0.2 to 1.0 while holding demand, SID depth, and TTL 100--500 fixed. Figure~\ref{fig:arrival_rate_only} covers all five protected policies with 20 matched seeds per cell. The direction of the HARP--SAF-H contrast varies with topology and arrival rate (Supplementary Table~S21), supporting workload-specific policy choice. S9 reports acceptance at 0/25/50/100 background chains and S10 reports size-matched synthetic stress results. Pair-oracle, strongest-baseline, seed-offset, and sparse-adjacency checks remain supplementary; they do not certify full-chain feasibility.}
+\newrev{The separate fixed-profile experiment changes arrival probability from 0.2 to 1.0 while holding demand, SID depth, and TTL 100--500 fixed. Figure~\ref{fig:arrival_rate_only} covers all five protected policies with 20 matched seeds per cell and shows that the HARP--SAF-H contrast varies across topology and arrival rate. Across its separate 15-test Holm family, nine contrasts significantly favor HARP, five favor SAF-H, and the ceiling-limited GEANT2 probability-0.2 cell is inconclusive ($p_H=0.5$). On Vietnam, the paired mean contrast changes from +2.221 percentage points at probability 0.2 (pointwise 95\% CI [1.865, 2.574]) to -1.185 at probability 1.0 ([-1.340, -1.023]). Selected results at 100 persistent background chains are included in Table~\ref{tab:decision_latency_scalability}.}
 
 \begin{figure*}[t]
 \centering
@@ -937,88 +938,76 @@ Run & Req. & Adm. & Ready & Probes Rx/Tx \\
 
 \subsection{Decision Cost and Topology Scaling}
 \label{subsec:decision_cost}
-\newrev{Figure~\ref{fig:policy_cost_scalability} separates two timing protocols. The left panel is a historical serialized Vietnam comparison with ten matched seeds and 3,000 steps: mean seed-level decision P95 is 2.131 ms for HARP and 0.494 ms for SAF-H. It uses a separately pinned HARP checkpoint, not the synthetic-size benchmark. The right panel uses exactly the 20-seed synthetic Burst-surge records in Table~\ref{tab:harp_component_timing}; the benchmark manifest records NumPy 2.0.2, PyTorch 2.7.1+cu118, Stable-Baselines3 2.7.1, and sb3-contrib 2.7.1, but does not retain CPU model, thread count, or per-job concurrency metadata. The jobs ran concurrently on a shared host, so these are not isolated serialized latency measurements. At 100 nodes, HARP and SAF-H mean decision P95 is 26.101 and 416.242 ms, respectively. Component P95 values are not additive.}
+\newrev{On size-matched synthetic 25-, 50-, and 100-node substrates, Elephant-stress safe acceptance is $66.76^{\pm0.54}$, $83.67^{\pm0.34}$, and $98.84^{\pm0.30}$\% for HARP, versus $66.51^{\pm0.37}$, $79.97^{\pm0.24}$, and $92.64^{\pm0.30}$\% for SAF-H (20 seeds; mean and sample SD; 3,000 decisions/seed). At 25 nodes under Chaos, HARP records $68.33^{\pm0.58}$\% versus $68.44^{\pm0.41}$\% for SAF-H; at 100 nodes under Burst surge all five policies round to 100.00\% mean acceptance. These descriptive comparisons use separate size-specific checkpoints.}
 
-\begin{table}[t]
+\newrev{Figure~\ref{fig:policy_cost_scalability} separates two timing protocols. The left panel is a historical serialized Vietnam comparison with ten matched seeds and 3,000 steps: mean seed-level decision P95 is 2.131 ms for HARP and 0.494 ms for SAF-H. It uses a separately pinned HARP checkpoint, not the synthetic-size benchmark. The right panel uses exactly the 20-seed synthetic Burst-surge records in Table~\ref{tab:decision_latency_scalability}; the benchmark manifest records NumPy 2.0.2, PyTorch 2.7.1+cu118, Stable-Baselines3 2.7.1, and sb3-contrib 2.7.1, but does not retain CPU model, thread count, or per-job concurrency metadata. The jobs ran concurrently on a shared host, so these are not isolated serialized latency measurements. At 100 nodes, HARP and SAF-H mean decision P95 is 26.101 and 416.242 ms, respectively. Component P95 values are not additive.}
+
+\begin{table*}[t]
 \centering
-\caption{\newrev{Synthetic Burst-surge timing from the existing shared-host benchmark: mean\textsuperscript{$\pm$SD} of 20 seed-level P95 values (ms). Candidate means mask construction for HARP and feasible-set construction for SAF-H; selection means inference or heuristic selection. Validation covers independent admission predicates. Components are not additive.}}
-\label{tab:harp_component_timing}
-{\color{revisiongreen}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lrr}
-\toprule
-Component P95 (ms) & HARP & SAF-H \\
-\midrule
-\multicolumn{3}{l}{\textit{25 nodes}} \\
-Normalization & 0.067\textsuperscript{$\pm$0.016} & --- \\
-Candidate construction & 0.550\textsuperscript{$\pm$0.070} & 0.503\textsuperscript{$\pm$0.026} \\
-Inference / selection & 3.948\textsuperscript{$\pm$0.560} & 1.121\textsuperscript{$\pm$0.080} \\
-Admission validation & 0.0058\textsuperscript{$\pm$0.0006} & 0.0024\textsuperscript{$\pm$0.0001} \\
-Total decision & 5.378\textsuperscript{$\pm$0.708} & 2.203\textsuperscript{$\pm$0.158} \\
-\multicolumn{3}{l}{\textit{50 nodes}} \\
-Normalization & 0.074\textsuperscript{$\pm$0.017} & --- \\
-Candidate construction & 2.022\textsuperscript{$\pm$0.106} & 1.970\textsuperscript{$\pm$0.120} \\
-Inference / selection & 10.831\textsuperscript{$\pm$4.266} & 4.013\textsuperscript{$\pm$0.203} \\
-Admission validation & 0.0052\textsuperscript{$\pm$0.0009} & 0.0023\textsuperscript{$\pm$0.0003} \\
-Total decision & 13.642\textsuperscript{$\pm$4.378} & 6.857\textsuperscript{$\pm$0.454} \\
-\multicolumn{3}{l}{\textit{100 nodes}} \\
-Normalization & 0.056\textsuperscript{$\pm$0.002} & --- \\
-Candidate construction & 6.659\textsuperscript{$\pm$0.047} & 405.154\textsuperscript{$\pm$55.103} \\
-Inference / selection & 19.118\textsuperscript{$\pm$2.410} & 13.086\textsuperscript{$\pm$0.122} \\
-Admission validation & 0.0037\textsuperscript{$\pm$0.0001} & 0.0015\textsuperscript{$\pm$0.0000} \\
-Total decision & 26.101\textsuperscript{$\pm$2.162} & 416.242\textsuperscript{$\pm$54.764} \\
-\bottomrule
-\end{tabular}}}
-\end{table}
-
-\newrev{In the simulator, the admission timer encloses the independent CPU/RAM/MSD/BW predicates and stops before resource mutation; the live API timing reported below measures the reservation path separately. Table~\ref{tab:occupancy_validation} reports simulator predicate P95 under background occupancy on the named 10/14/23-node substrates. We additionally completed a crossed simulator matrix over synthetic 25/50/100-node topologies and 0/25/50/100 modeled background chains, using 20 matched seeds and 1,000 decisions per seed. Supplementary Table~S29 reports mean and sample SD of seed-level P95 for policy construction/selection, independent admission, and total decision time. At 100 nodes, total decision P95 across occupancy cells ranged from 106.7 to 118.4~ms for HARP and 251.5 to 257.1~ms for SAF-H; the SAF-H feasible-set construction component ranged from 200.4 to 204.4~ms. HARP's 100-node policy-inference P95 had an across-seed SD of 17.9--20.9~ms across the four occupancy cells. Predicate P95 changed little across the tested occupancy levels relative to topology size, and all protected runs had zero admitted hard violations. The background chains use a fixed modeled profile and do not represent live Kubernetes load; these simulator results do not estimate live API latency. Separate component percentiles are not additive. Historical serialized SAF-H grid timing is retained in Supplementary Table~S27; its 100-node 83.562 ms tail is not mixed with the concurrent comparison or attributed to host scheduling without evidence. Simulator decision time excludes telemetry transport, controller handoff, deployment, readiness, and steering.}
-
-\begin{table}[t]
-\centering
-\caption{\newrev{Admission-predicate P95 under background occupancy: mean\textsuperscript{$\pm$SD} over 20 seeds (ms) from the existing load/chain protocol at intensity 1.0. These named substrates have 10, 14, and 23 nodes, respectively.}}
-\label{tab:occupancy_validation}
+\caption{\newrev{Decision latency, validation overhead, and scalability. Panel A: mean\textsuperscript{$\pm$SD} of 20 seed-level P95 values (ms) from concurrent shared-host synthetic Burst-surge timing runs; components are not additive. Panel B: admission-predicate P95 (ms) under 0/25/50/100 background chains on the named 10/14/23-node substrates, a separate 20-seed protocol. Panel C: selected safe-acceptance results at 100 persistent background chains (20 seeds). The three panels use separate experimental protocols.}}
+\label{tab:decision_latency_scalability}
 \scriptsize
-{\color{revisiongreen}
-\begin{tabular}{llrr}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrr}
 \toprule
-Network & Chains & HARP & SAF-H \\
+\multicolumn{7}{l}{\textit{A. Synthetic topology-size decision timing}} \\
+Nodes & Policy & Normalize & Construction & Inference / selection & Admission & Total decision \\
 \midrule
-VIETNAM & 0 & 0.0036\textsuperscript{$\pm$0.0003} & 0.0015\textsuperscript{$\pm$0.0001} \\
-VIETNAM & 25 & 0.0035\textsuperscript{$\pm$0.0002} & 0.0015\textsuperscript{$\pm$0.0001} \\
-VIETNAM & 50 & 0.0037\textsuperscript{$\pm$0.0002} & 0.0016\textsuperscript{$\pm$0.0001} \\
-VIETNAM & 100 & 0.0037\textsuperscript{$\pm$0.0001} & 0.0020\textsuperscript{$\pm$0.0001} \\
-NSFNET & 0 & 0.0049\textsuperscript{$\pm$0.0004} & 0.0017\textsuperscript{$\pm$0.0000} \\
-NSFNET & 25 & 0.0049\textsuperscript{$\pm$0.0002} & 0.0016\textsuperscript{$\pm$0.0000} \\
-NSFNET & 50 & 0.0038\textsuperscript{$\pm$0.0001} & 0.0016\textsuperscript{$\pm$0.0000} \\
-NSFNET & 100 & 0.0038\textsuperscript{$\pm$0.0001} & 0.0016\textsuperscript{$\pm$0.0000} \\
-GEANT2 & 0 & 0.0039\textsuperscript{$\pm$0.0004} & 0.0015\textsuperscript{$\pm$0.0000} \\
-GEANT2 & 25 & 0.0038\textsuperscript{$\pm$0.0003} & 0.0015\textsuperscript{$\pm$0.0000} \\
-GEANT2 & 50 & 0.0035\textsuperscript{$\pm$0.0002} & 0.0015\textsuperscript{$\pm$0.0000} \\
-GEANT2 & 100 & 0.0036\textsuperscript{$\pm$0.0002} & 0.0015\textsuperscript{$\pm$0.0000} \\
+25 & HARP & 0.067$\pm$0.016 & 0.550$\pm$0.070 & 3.948$\pm$0.560 & 0.0058$\pm$0.0006 & 5.378$\pm$0.708 \\
+25 & SAF-H & --- & 0.503$\pm$0.026 & 1.121$\pm$0.080 & 0.0024$\pm$0.0001 & 2.203$\pm$0.158 \\
+50 & HARP & 0.074$\pm$0.017 & 2.022$\pm$0.106 & 10.831$\pm$4.266 & 0.0052$\pm$0.0009 & 13.642$\pm$4.378 \\
+50 & SAF-H & --- & 1.970$\pm$0.120 & 4.013$\pm$0.203 & 0.0023$\pm$0.0003 & 6.857$\pm$0.454 \\
+100 & HARP & 0.056$\pm$0.002 & 6.659$\pm$0.047 & 19.118$\pm$2.410 & 0.0037$\pm$0.0001 & 26.101$\pm$2.162 \\
+100 & SAF-H & --- & 405.154$\pm$55.103 & 13.086$\pm$0.122 & 0.0015$\pm$0.0000 & 416.242$\pm$54.764 \\
+\midrule
+\multicolumn{7}{l}{\textit{B. Admission-predicate P95 by named-substrate occupancy (ms)}} \\
+Network & Chains & HARP & SAF-H & \multicolumn{3}{c}{} \\
+\midrule
+Vietnam & 0 & 0.0036$\pm$0.0003 & 0.0015$\pm$0.0001 & & & \\
+Vietnam & 25 & 0.0035$\pm$0.0002 & 0.0015$\pm$0.0001 & & & \\
+Vietnam & 50 & 0.0037$\pm$0.0002 & 0.0016$\pm$0.0001 & & & \\
+Vietnam & 100 & 0.0037$\pm$0.0001 & 0.0020$\pm$0.0001 & & & \\
+NSFNET & 0 & 0.0049$\pm$0.0004 & 0.0017$\pm$0.0000 & & & \\
+NSFNET & 25 & 0.0049$\pm$0.0002 & 0.0016$\pm$0.0000 & & & \\
+NSFNET & 50 & 0.0038$\pm$0.0001 & 0.0016$\pm$0.0000 & & & \\
+NSFNET & 100 & 0.0038$\pm$0.0001 & 0.0016$\pm$0.0000 & & & \\
+GEANT2 & 0 & 0.0039$\pm$0.0004 & 0.0015$\pm$0.0000 & & & \\
+GEANT2 & 25 & 0.0038$\pm$0.0003 & 0.0015$\pm$0.0000 & & & \\
+GEANT2 & 50 & 0.0035$\pm$0.0002 & 0.0015$\pm$0.0000 & & & \\
+GEANT2 & 100 & 0.0036$\pm$0.0002 & 0.0015$\pm$0.0000 & & & \\
+\midrule
+\multicolumn{7}{l}{\textit{C. Safe acceptance with 100 persistent background chains (\%)}} \\
+Network & HARP & SAF-H & CSPF & \multicolumn{3}{c}{} \\
+\midrule
+Vietnam & 97.08$\pm$0.13 & 94.38$\pm$0.17 & 97.00$\pm$0.15 & & & \\
+NSFNET & 98.62$\pm$0.14 & 95.96$\pm$0.19 & 98.64$\pm$0.14 & & & \\
+GEANT2 & 99.79$\pm$0.08 & 97.69$\pm$0.18 & 99.79$\pm$0.10 & & & \\
 \bottomrule
-\end{tabular}}
-\end{table}
+\end{tabular}
+\end{table*}
+
+\newrev{In the simulator, the admission timer encloses the independent CPU/RAM/MSD/BW predicates and stops before resource mutation; the live API timing in Section~\ref{subsec:testbed_validation} measures the reservation path separately. Table~\ref{tab:decision_latency_scalability} reports decision and admission timing for synthetic 25/50/100-node topologies and admission-predicate P95 under 0/25/50/100 modeled background chains on the named 10/14/23-node substrates. A separate crossed simulator matrix covered synthetic 25/50/100-node topologies and 0/25/50/100 modeled background chains, using 20 matched seeds and 1,000 decisions per seed. At 100 nodes, mean per-seed decision P95 across occupancy cells ranged from 106.7 to 118.4~ms for HARP and 251.5 to 257.1~ms for SAF-H; SAF-H feasible-set construction alone ranged from 200.4 to 204.4~ms. HARP's 100-node policy-inference P95 had an across-seed SD of 17.9--20.9~ms. Admission-predicate P95 varied little with modeled occupancy relative to topology size, and all protected runs had zero admitted hard violations. The background chains use one fixed resource profile and do not represent live Kubernetes load or service heterogeneity. These concurrent simulator timings do not estimate live API latency or isolated algorithm latency. Simulator decision time excludes telemetry transport, controller handoff, deployment, readiness, and steering.}
+
+
 
 \begin{figure*}[t]
     \centering
     \includegraphics[width=0.92\textwidth]{figs/policy_cost_scalability.pdf}
-    \caption{\newrev{Measured simulator decision latency. Left: mean per-seed decision P50 and P95 for HARP and SAF-H on Vietnam (10 seeds, 3,000 steps per seed). Right: mean seed-level candidate-construction and total decision P95 for HARP and SAF-H on synthetic 25-, 50-, and 100-node substrates (20 matched seeds, 3,000 decisions per seed; the same concurrent runs as Table~\ref{tab:harp_component_timing}). Axes use a logarithmic scale. Measurements cover local simulator decisions.}}
+    \caption{\newrev{Measured simulator decision latency. Left: mean per-seed decision P50 and P95 for HARP and SAF-H on Vietnam (10 seeds, 3,000 steps per seed). Right: mean seed-level candidate-construction and total decision P95 for HARP and SAF-H on synthetic 25-, 50-, and 100-node substrates (20 matched seeds, 3,000 decisions per seed; the same concurrent runs as Table~\ref{tab:decision_latency_scalability}). Axes use a logarithmic scale. Measurements cover local simulator decisions.}}
     \label{fig:policy_cost_scalability}
 \end{figure*}
 
 \subsection{Operational Interpretation, Overhead, and Limitations}
 \label{subsec:operational_interpretation}
-\newrev{The evidence supports policy-independent admission and workload-dependent proposal selection. SAF-H generally leads in long-lived stress; the fixed-profile arrival sweep favors different policies in different cells. In the historical serialized Vietnam timing, HARP's mean seed-level decision P95 was 2.131 ms versus 0.494 ms for SAF-H; on the synthetic shared-host comparison, HARP was slower at 25 and 50 nodes but faster at 100 nodes, a pattern that does not establish an isolated algorithmic latency advantage. Service latency and SLA outcomes depend on the requests each policy admits; Supplementary Table~S20 does not show a HARP latency advantage. Neither GAT nor adaptive penalties have a universal benefit established by these experiments.}
+\newrev{The evidence supports policy-independent admission and workload-dependent proposal selection. SAF-H generally leads in long-lived stress; the fixed-profile arrival sweep favors different policies in different cells. In the historical serialized Vietnam timing, HARP's mean seed-level decision P95 was 2.131 ms versus 0.494 ms for SAF-H; on the synthetic shared-host comparison, HARP was slower at 25 and 50 nodes but faster at 100 nodes, a pattern that does not establish an isolated algorithmic latency advantage. In Vietnam Elephant stress, mean per-seed simulated service latency over admitted requests is 5.47~ms for HARP versus 0.56~ms for SAF-H; mean per-seed SLA-violation rates are 0.054\% and 0\%, respectively, with admitted requests as each seed's denominator and violations defined by the configured request-specific latency threshold. These are different policy-dependent admitted populations, not a paired service-latency advantage; neither metric is decision or deployment latency. Neither GAT nor adaptive penalties have a universal benefit established by these experiments.}
 
-\newrev{The named simulator graphs are complete latency-derived graphs, not verified physical backbones. Main comparisons condition on fixed checkpoints; S22 examines only three Vietnam training seeds on one workload. Synthetic sparse adjacency is an evaluation intervention without retraining. BMv2 results do not establish ASIC behavior. The repeated three-hour lifecycle result is limited to exact-old vVOC replacement on one live testbed profile; the HIL campaigns do not establish ordered multi-VNF traversal, multi-service lifecycle behavior, or multi-day stability. Hybrid switching performance and external state changes during actuation remain outside the measured scope.}
+\newrev{The named simulator graphs are complete latency-derived graphs, not verified physical backbones. Main comparisons condition on fixed checkpoints. Synthetic sparse adjacency is an evaluation intervention without retraining. BMv2 results do not establish ASIC behavior. The repeated three-hour lifecycle result is limited to exact-old vVOC replacement on one live testbed profile; the opt-in two-relay chain establishes configured ordered execution, while full-chain policy selection/admission, production VNF processing, multi-service lifecycle behavior, and multi-day stability remain unestablished. Hybrid switching performance and external state changes during actuation remain outside the measured scope.}
 
 \section{Conclusion}
 \label{sec:conclusion}
 This paper presented \textbf{AIO-Mesh}, a hardware-safe AIOps orchestration framework for cloud-native service function chains over programmable SRv6/P4 data planes. The central motivation is that learned orchestration policies cannot be treated as offline optimizers when their outputs directly affect service placement, traffic steering, migration, and programmable forwarding behavior. In such environments, a logically efficient service path may still be non-deployable if its SID stack exceeds the parser-depth capability of the forwarding profile. \newrev{The common admission boundary rejected modeled hard-invalid proposals from learned and heuristic policies. On BMv2, the retained campaigns linked admission to deployment, rule readback, steering confirmation, and packet observations at individual VNFs. Controlled over-depth injection produced drops at the expected switch.}
 
-\newrev{Policy effectiveness was workload dependent: SAF-H generally led in long-lived stress, while HARP achieved higher mean acceptance in the evaluated high-intensity and occupancy protocols. In the historical serialized Vietnam timing, HARP's mean seed-level decision P95 was 2.131 ms versus 0.494 ms for SAF-H; synthetic shared-host timings did not show this ordering at 100 nodes.} The current prototype has several limitations. \newrev{The evaluated data plane uses BMv2 software switches; the cited campaigns do not establish ordered multi-VNF traversal. A separate three-hour exact-old vVOC campaign observed zero lost request IDs in 18 per-cycle migration probe windows on the tested service and profile; it does not establish stable-address flow continuity, multi-day stability, or general zero-downtime operation.}
+\newrev{Policy effectiveness was workload dependent: SAF-H generally led in long-lived stress, while HARP achieved higher acceptance in specified combined-intensity contrasts and higher mean acceptance than SAF-H in the reported occupancy conditions. At 100 background chains, its mean is below CSPF on NSFNET and equal after rounding on GEANT2. In the historical serialized Vietnam timing, HARP's mean seed-level decision P95 was 2.131 ms versus 0.494 ms for SAF-H; synthetic shared-host timings did not show this ordering at 100 nodes.} The current prototype has several limitations. \newrev{The evaluated data plane uses BMv2 software switches. The opt-in two-relay experiment verifies configured ordered packet handoff across three SRv6/P4 legs, while full-chain HARP selection and admission-to-chain soundness remain unestablished. A separate three-hour exact-old vVOC campaign observed zero lost request IDs in 18 per-cycle migration probe windows on the tested service and profile; it does not establish stable-address flow continuity, multi-day stability, or general zero-downtime operation.}
 
 \section*{Declaration of Competing Interest}
 \noindent The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
